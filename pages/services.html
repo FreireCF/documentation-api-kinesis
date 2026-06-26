@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Services — Kinesis API</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-theme">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">K</div>
+        <div class="sidebar-logo-text">
+          <span class="sidebar-logo-title">Kinesis API</span>
+          <span class="sidebar-logo-version">v0.0.1-SNAPSHOT</span>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Pesquisar...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Início</div>
+        <a href="../index.html" class="nav-item"><span class="nav-item-icon">🏠</span> Home</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Referência</div>
+        <a href="entities.html" class="nav-item"><span class="nav-item-icon">🗄️</span> Entidades</a>
+        <a href="dtos.html" class="nav-item"><span class="nav-item-icon">📦</span> DTOs</a>
+        <a href="controllers.html" class="nav-item"><span class="nav-item-icon">🎮</span> Controllers</a>
+        <a href="services.html" class="nav-item active"><span class="nav-item-icon">⚙️</span> Services</a>
+        <a href="repositories.html" class="nav-item"><span class="nav-item-icon">🔍</span> Repositories</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Segurança</div>
+        <a href="security.html" class="nav-item"><span class="nav-item-icon">🔐</span> Segurança</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Modelos & Fluxo</div>
+        <a href="models.html" class="nav-item"><span class="nav-item-icon">📋</span> Modelos</a>
+        <a href="flow.html" class="nav-item"><span class="nav-item-icon">🔄</span> Fluxo</a>
+        <a href="exceptions.html" class="nav-item"><span class="nav-item-icon">⚠️</span> Exceções</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Infraestrutura</div>
+        <a href="config.html" class="nav-item"><span class="nav-item-icon">🔧</span> Configurações</a>
+        <a href="database.html" class="nav-item"><span class="nav-item-icon">🗃️</span> Banco de Dados</a>
+        <a href="diagrams.html" class="nav-item"><span class="nav-item-icon">📊</span> Diagramas</a>
+        <a href="faq.html" class="nav-item"><span class="nav-item-icon">❓</span> FAQ</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="../index.html">Kinesis API</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>Services</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <h1>⚙️ Services</h1>
+      <p>A camada de serviço centraliza toda a <strong>lógica de negócio</strong> da aplicação. Cada operação envolve validações, consultas ao repositório, mapeamentos e persistência. Todos os Services são anotados com <code>@Service</code> e <code>@Transactional</code>.</p>
+
+      <!-- UserService -->
+      <h2 id="user-service">👤 UserService</h2>
+      <div class="card">
+        <div class="card-title">📁 <code>user/service/UserService.java</code></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">findAll()</div>
+          <p>Busca todos os usuários e mapeia para lista de <code>UserResponse</code>.</p>
+          <pre><code class="language-java">public List&lt;UserResponse&gt; findAll() {
+    return userRepository.findAll().stream()
+        .map(userMapper::toResponse)
+        .toList();
+}</code></pre>
+        </div>
+        <div class="card">
+          <div class="card-title">findById(UUID id)</div>
+          <p>Lança <code>NotFoundException</code> se não encontrado.</p>
+          <pre><code class="language-java">public UserResponse findById(UUID id) {
+    return userRepository.findById(id)
+        .map(userMapper::toResponse)
+        .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
+}</code></pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">create(CreateUserRequest request, String supabaseUid)</div>
+        <p>Valida duplicidade de email e de supabaseUid antes de persistir.</p>
+        <pre><code class="language-java">@Transactional
+public UserResponse create(CreateUserRequest request, String supabaseUid) {
+    if (userRepository.existsByEmail(request.email())) {
+        throw new BusinessException("Email já cadastrado");
+    }
+    if (userRepository.findBySupabaseUid(supabaseUid).isPresent()) {
+        throw new BusinessException("Usuário já possui perfil cadastrado");
+    }
+    User user = userMapper.toEntity(request);
+    user.setSupabaseUid(supabaseUid);
+    if (user.getSystemRole() == null) {
+        user.setSystemRole(UserRole.ATHLETE);
+    }
+    return userMapper.toResponse(userRepository.save(user));
+}</code></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title">update(UUID id, UpdateUserRequest request)</div>
+        <p>Partial update — apenas campos não-nulos são aplicados à entidade existente.</p>
+        <pre><code class="language-java">@Transactional
+public UserResponse update(UUID id, UpdateUserRequest request) {
+    User user = userRepository.findById(id)
+        .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
+    if (request.name() != null) user.setName(request.name());
+    if (request.phone() != null) user.setPhone(request.phone());
+    if (request.avatarUrl() != null) user.setAvatarUrl(request.avatarUrl());
+    if (request.bio() != null) user.setBio(request.bio());
+    if (request.birthDate() != null) user.setBirthDate(request.birthDate());
+    if (request.systemRole() != null) user.setSystemRole(request.systemRole());
+    return userMapper.toResponse(userRepository.save(user));
+}</code></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title">delete(UUID id)</div>
+        <p>Exclusão física. Lança <code>NotFoundException</code> se o usuário não existir.</p>
+        <pre><code class="language-java">@Transactional
+public void delete(UUID id) {
+    if (!userRepository.existsById(id)) {
+        throw new NotFoundException("Usuário não encontrado");
+    }
+    userRepository.deleteById(id);
+}</code></pre>
+      </div>
+
+      <!-- ClubService -->
+      <h2 id="club-service">🏛️ ClubService</h2>
+      <div class="card">
+        <div class="card-title">📁 <code>club/service/ClubService.java</code></div>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">ℹ️ Geração do inviteCode</div>
+        O <code>ClubService</code> gera um código de convite único de 6 caracteres alfanuméricos (A-Z + 0-9) via <code>SecureRandom</code>. A unicidade é verificada consultando o banco antes de usar o código.
+      </div>
+
+      <div class="card">
+        <div class="card-title">generateInviteCode()</div>
+        <pre><code class="language-java">private String generateInviteCode() {
+    String chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    SecureRandom random = new SecureRandom();
+    String code;
+    do {
+        StringBuilder sb = new StringBuilder(6);
+        for (int i = 0; i &lt; 6; i++) {
+            sb.append(chars.charAt(random.nextInt(chars.length())));
+        }
+        code = sb.toString();
+    } while (clubRepository.existsByInviteCode(code));
+    return code;
+}</code></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title">create(CreateClubRequest request)</div>
+        <pre><code class="language-java">@Transactional
+public ClubResponse create(CreateClubRequest request) {
+    Club club = clubMapper.toEntity(request);
+    club.setInviteCode(generateInviteCode());
+    club.setActive(true);
+    return clubMapper.toResponse(clubRepository.save(club));
+}</code></pre>
+      </div>
+
+      <!-- ClubMemberService -->
+      <h2 id="clubmember-service">👥 ClubMemberService</h2>
+      <div class="card">
+        <div class="card-title">📁 <code>clubmember/service/ClubMemberService.java</code></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">addMember(UUID clubId, AddMemberRequest request)</div>
+        <p>Verifica se o usuário já é membro antes de adicionar. Define role padrão <code>ATHLETE</code> se não informado.</p>
+        <pre><code class="language-java">@Transactional
+public ClubMemberResponse addMember(UUID clubId, AddMemberRequest request) {
+    Club club = clubRepository.findById(clubId)
+        .orElseThrow(() -> new NotFoundException("Clube não encontrado"));
+    User user = userRepository.findById(request.userId())
+        .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
+
+    if (clubMemberRepository.existsByClubIdAndUserId(clubId, request.userId())) {
+        throw new BusinessException("Usuário já é membro deste clube");
+    }
+
+    ClubMember member = new ClubMember();
+    member.setClub(club);
+    member.setUser(user);
+    member.setRole(request.role() != null ? request.role() : ClubRole.ATHLETE);
+    member.setJoinedAt(LocalDateTime.now());
+    member.setActive(true);
+    return clubMemberMapper.toResponse(clubMemberRepository.save(member));
+}</code></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title">updateRole(UUID clubId, UUID memberId, UpdateMemberRoleRequest request)</div>
+        <p>Valida que o membro pertence ao clube antes de atualizar.</p>
+        <pre><code class="language-java">@Transactional
+public ClubMemberResponse updateRole(UUID clubId, UUID memberId, UpdateMemberRoleRequest request) {
+    ClubMember member = clubMemberRepository.findById(memberId)
+        .orElseThrow(() -> new NotFoundException("Membro não encontrado"));
+    if (!member.getClub().getId().equals(clubId)) {
+        throw new BusinessException("Membro não pertence ao clube informado");
+    }
+    member.setRole(request.role());
+    return clubMemberMapper.toResponse(clubMemberRepository.save(member));
+}</code></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title">removeMember(UUID clubId, UUID memberId)</div>
+        <p>Valida que o membro pertence ao clube antes de remover fisicamente.</p>
+        <pre><code class="language-java">@Transactional
+public void removeMember(UUID clubId, UUID memberId) {
+    ClubMember member = clubMemberRepository.findById(memberId)
+        .orElseThrow(() -> new NotFoundException("Membro não encontrado"));
+    if (!member.getClub().getId().equals(clubId)) {
+        throw new BusinessException("Membro não pertence ao clube informado");
+    }
+    clubMemberRepository.delete(member);
+}</code></pre>
+      </div>
+
+      <!-- EventService -->
+      <h2 id="event-service">📅 EventService</h2>
+      <div class="card">
+        <div class="card-title">📁 <code>event/service/EventService.java</code></div>
+      </div>
+
+      <div class="callout callout-warning">
+        <div class="callout-title">⚠️ Observação Técnica</div>
+        O campo <code>createdBy</code> é resolvido pelo UUID enviado no request body, não do JWT autenticado. A validação de autorização (se o usuário logado é quem está criando o evento) não é realizada pelo Service.
+      </div>
+
+      <div class="card">
+        <div class="card-title">create(UUID clubId, CreateEventRequest request)</div>
+        <p>Valida que <code>endsAt</code> é posterior a <code>startsAt</code>, resolve o clube e o usuário criador.</p>
+        <pre><code class="language-java">@Transactional
+public EventResponse create(UUID clubId, CreateEventRequest request) {
+    if (request.endsAt() != null && request.endsAt().isBefore(request.startsAt())) {
+        throw new BusinessException("A data de término deve ser posterior à data de início");
+    }
+    Club club = clubRepository.findById(clubId)
+        .orElseThrow(() -> new NotFoundException("Clube não encontrado"));
+    User createdBy = userRepository.findById(request.createdBy())
+        .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
+
+    Event event = eventMapper.toEntity(request);
+    event.setClub(club);
+    event.setCreatedBy(createdBy);
+    return eventMapper.toResponse(eventRepository.save(event));
+}</code></pre>
+      </div>
+
+      <div class="card">
+        <div class="card-title">update(UUID clubId, UUID eventId, UpdateEventRequest request)</div>
+        <p>Valida que o evento pertence ao clube. Partial update com todos os campos opcionais.</p>
+        <pre><code class="language-java">@Transactional
+public EventResponse update(UUID clubId, UUID eventId, UpdateEventRequest request) {
+    Event event = eventRepository.findById(eventId)
+        .orElseThrow(() -> new NotFoundException("Evento não encontrado"));
+    if (!event.getClub().getId().equals(clubId)) {
+        throw new BusinessException("Evento não pertence ao clube informado");
+    }
+    // validação de datas
+    LocalDateTime newStartsAt = request.startsAt() != null ? request.startsAt() : event.getStartsAt();
+    LocalDateTime newEndsAt = request.endsAt() != null ? request.endsAt() : event.getEndsAt();
+    if (newEndsAt != null && newEndsAt.isBefore(newStartsAt)) {
+        throw new BusinessException("A data de término deve ser posterior à data de início");
+    }
+    // aplicar campos
+    if (request.title() != null) event.setTitle(request.title());
+    if (request.description() != null) event.setDescription(request.description());
+    if (request.startsAt() != null) event.setStartsAt(request.startsAt());
+    if (request.endsAt() != null) event.setEndsAt(request.endsAt());
+    if (request.location() != null) event.setLocation(request.location());
+    if (request.category() != null) event.setCategory(request.category());
+    if (request.status() != null) event.setStatus(request.status());
+    if (request.allMembers() != null) event.setAllMembers(request.allMembers());
+    return eventMapper.toResponse(eventRepository.save(event));
+}</code></pre>
+      </div>
+
+      <!-- Regras de negócio resumidas -->
+      <h2>📋 Resumo das Regras de Negócio</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Service</th><th>Regra</th><th>Erro lançado</th></tr></thead>
+          <tbody>
+            <tr><td>UserService</td><td>Email já cadastrado</td><td><code>BusinessException</code> 400</td></tr>
+            <tr><td>UserService</td><td>supabaseUid já possui perfil</td><td><code>BusinessException</code> 400</td></tr>
+            <tr><td>UserService</td><td>Usuário não encontrado</td><td><code>NotFoundException</code> 404</td></tr>
+            <tr><td>ClubService</td><td>Clube não encontrado</td><td><code>NotFoundException</code> 404</td></tr>
+            <tr><td>ClubMemberService</td><td>Usuário já é membro do clube</td><td><code>BusinessException</code> 400</td></tr>
+            <tr><td>ClubMemberService</td><td>Membro não pertence ao clube</td><td><code>BusinessException</code> 400</td></tr>
+            <tr><td>EventService</td><td>endsAt anterior a startsAt</td><td><code>BusinessException</code> 400</td></tr>
+            <tr><td>EventService</td><td>Evento não pertence ao clube</td><td><code>BusinessException</code> 400</td></tr>
+            <tr><td>Todos</td><td>Entidade não encontrada por ID</td><td><code>NotFoundException</code> 404</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+    <footer class="page-footer">
+      <span>Kinesis API — Documentação Técnica v0.0.1</span>
+      <span>Spring Boot 3.5.3 · Java 21 · PostgreSQL</span>
+    </footer>
+  </div>
+</div>
+<button id="back-to-top" title="Voltar ao topo">↑</button>
+<script src="../js/main.js"></script>
+</body>
+</html>

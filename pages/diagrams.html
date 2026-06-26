@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Diagramas — Kinesis API</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-theme">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">K</div>
+        <div class="sidebar-logo-text">
+          <span class="sidebar-logo-title">Kinesis API</span>
+          <span class="sidebar-logo-version">v0.0.1-SNAPSHOT</span>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Pesquisar...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Início</div>
+        <a href="../index.html" class="nav-item"><span class="nav-item-icon">🏠</span> Home</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Referência</div>
+        <a href="entities.html" class="nav-item"><span class="nav-item-icon">🗄️</span> Entidades</a>
+        <a href="dtos.html" class="nav-item"><span class="nav-item-icon">📦</span> DTOs</a>
+        <a href="controllers.html" class="nav-item"><span class="nav-item-icon">🎮</span> Controllers</a>
+        <a href="services.html" class="nav-item"><span class="nav-item-icon">⚙️</span> Services</a>
+        <a href="repositories.html" class="nav-item"><span class="nav-item-icon">🔍</span> Repositories</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Segurança</div>
+        <a href="security.html" class="nav-item"><span class="nav-item-icon">🔐</span> Segurança</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Modelos & Fluxo</div>
+        <a href="models.html" class="nav-item"><span class="nav-item-icon">📋</span> Modelos</a>
+        <a href="flow.html" class="nav-item"><span class="nav-item-icon">🔄</span> Fluxo</a>
+        <a href="exceptions.html" class="nav-item"><span class="nav-item-icon">⚠️</span> Exceções</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Infraestrutura</div>
+        <a href="config.html" class="nav-item"><span class="nav-item-icon">🔧</span> Configurações</a>
+        <a href="database.html" class="nav-item"><span class="nav-item-icon">🗃️</span> Banco de Dados</a>
+        <a href="diagrams.html" class="nav-item active"><span class="nav-item-icon">📊</span> Diagramas</a>
+        <a href="faq.html" class="nav-item"><span class="nav-item-icon">❓</span> FAQ</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="../index.html">Kinesis API</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>Diagramas</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <h1>📊 Diagramas</h1>
+      <p>Coleção de diagramas de arquitetura, sequência, classes e infraestrutura da Kinesis API.</p>
+
+      <!-- Arquitetura geral -->
+      <h2 id="architecture">🏗️ Arquitetura Geral</h2>
+      <div class="diagram-container">
+        <div class="mermaid">
+graph TB
+    subgraph Clientes
+        WEB[Web App\nReact/Vue/Angular]
+        MOB[Mobile App\nFlutter/React Native]
+    end
+
+    subgraph Railway PaaS
+        API[Kinesis API\nSpring Boot 3.5.3\nJava 21\nPort 8080]
+    end
+
+    subgraph Supabase
+        AUTH[Supabase Auth\nJWT ES256\nJWKS Endpoint]
+        DB[(PostgreSQL\nDatabase)]
+        STORAGE[Supabase Storage\nAvatars / Logos]
+    end
+
+    WEB & MOB -->|HTTPS + Bearer JWT| API
+    API -->|Valida JWT via JWKS| AUTH
+    API -->|JDBC HikariCP Pool=5| DB
+    WEB & MOB -->|Upload direto| STORAGE
+        </div>
+        <div class="diagram-title">Figura 1 — Arquitetura geral da plataforma Kinesis</div>
+      </div>
+
+      <!-- Diagrama de classes -->
+      <h2 id="class-diagram">🧩 Diagrama de Classes</h2>
+      <div class="diagram-container">
+        <div class="mermaid">
+classDiagram
+    class AuditableEntity {
+        &lt;&lt;abstract&gt;&gt;
+        LocalDateTime createdAt
+        LocalDateTime updatedAt
+        boolean deleted
+    }
+
+    class User {
+        UUID id
+        String supabaseUid
+        String name
+        String email
+        String phone
+        String avatarUrl
+        String bio
+        LocalDate birthDate
+        UserRole systemRole
+        List~ClubMember~ memberships
+    }
+
+    class Club {
+        UUID id
+        String name
+        String description
+        String logoUrl
+        String sport
+        String inviteCode
+        boolean active
+        List~ClubMember~ members
+        List~Event~ events
+    }
+
+    class ClubMember {
+        UUID id
+        Club club
+        User user
+        ClubRole role
+        LocalDateTime joinedAt
+        boolean active
+    }
+
+    class Event {
+        UUID id
+        Club club
+        User createdBy
+        String title
+        String description
+        LocalDateTime startsAt
+        LocalDateTime endsAt
+        String location
+        EventCategory category
+        EventStatus status
+        boolean allMembers
+    }
+
+    class UserRole {
+        &lt;&lt;enum&gt;&gt;
+        COORDINATOR
+        TRAINER
+        ATHLETE
+        GUARDIAN
+    }
+
+    class ClubRole {
+        &lt;&lt;enum&gt;&gt;
+        COORDINATOR
+        TRAINER
+        ATHLETE
+    }
+
+    class EventCategory {
+        &lt;&lt;enum&gt;&gt;
+        TRAINING
+        GAME
+        MEETING
+        SOCIAL
+        OTHER
+    }
+
+    class EventStatus {
+        &lt;&lt;enum&gt;&gt;
+        SCHEDULED
+        CANCELLED
+        DONE
+    }
+
+    AuditableEntity <|-- User
+    AuditableEntity <|-- Club
+    AuditableEntity <|-- ClubMember
+    AuditableEntity <|-- Event
+
+    User "1" --o "0..*" ClubMember : memberships
+    Club "1" --o "0..*" ClubMember : members
+    Club "1" --o "0..*" Event : events
+    User "1" --o "0..*" Event : creates
+
+    User ..> UserRole
+    ClubMember ..> ClubRole
+    Event ..> EventCategory
+    Event ..> EventStatus
+        </div>
+        <div class="diagram-title">Figura 2 — Diagrama de classes simplificado</div>
+      </div>
+
+      <!-- Package diagram -->
+      <h2 id="package-diagram">📦 Diagrama de Pacotes</h2>
+      <div class="diagram-container">
+        <div class="mermaid">
+graph LR
+    subgraph com.ifma.kinesis
+        direction TB
+        MAIN[EsportivaCrudApplication]
+
+        subgraph user
+            UC[UserController]
+            US[UserService]
+            UR[UserRepository]
+            UE[User Entity]
+            UD[User DTOs]
+        end
+
+        subgraph club
+            CC[ClubController]
+            CS[ClubService]
+            CR[ClubRepository]
+            CE[Club Entity]
+            CD[Club DTOs]
+        end
+
+        subgraph clubmember
+            CMC[ClubMemberController]
+            CMS[ClubMemberService]
+            CMR[ClubMemberRepository]
+            CME[ClubMember Entity]
+            CMD[ClubMember DTOs]
+        end
+
+        subgraph event
+            EC[EventController]
+            ES[EventService]
+            ER[EventRepository]
+            EE[Event Entity]
+            ED[Event DTOs]
+        end
+
+        subgraph common
+            AUD[AuditableEntity]
+            ENUMS[Enums]
+            EXC[Exceptions\nGlobalExceptionHandler]
+        end
+
+        subgraph security
+            SEC[SecurityConfig]
+            JWTS[JwtService - vazio]
+            JWTF[JwtAuthFilter - vazio]
+        end
+
+        subgraph config
+            JPA[JpaAuditingConfig]
+        end
+    end
+        </div>
+        <div class="diagram-title">Figura 3 — Diagrama de pacotes da aplicação</div>
+      </div>
+
+      <!-- Sequence: JWT validation -->
+      <h2 id="jwt-sequence">🔐 Sequência — Validação JWT</h2>
+      <div class="diagram-container">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant Client
+    participant Spring as Spring Security
+    participant Nimbus as NimbusJwtDecoder
+    participant JWKS as Supabase JWKS
+
+    Client->>Spring: HTTP Request + Authorization: Bearer eyJ...
+    Spring->>Nimbus: decode(token)
+    alt Chaves em cache
+        Nimbus->>Nimbus: Valida com chave em cache
+    else Cache miss
+        Nimbus->>JWKS: GET /.well-known/jwks.json
+        JWKS-->>Nimbus: { keys: [{kty:"EC", alg:"ES256"...}] }
+        Nimbus->>Nimbus: Cache chaves
+        Nimbus->>Nimbus: Valida assinatura ES256
+    end
+    alt Token válido
+        Nimbus-->>Spring: Jwt(sub, email, exp...)
+        Spring->>Spring: SecurityContext.setAuthentication()
+        Spring-->>Client: Processa requisição → 200/201/204
+    else Token inválido/expirado
+        Nimbus-->>Spring: JwtException
+        Spring-->>Client: 401 Unauthorized
+    end
+        </div>
+        <div class="diagram-title">Figura 4 — Sequência de validação do JWT via Supabase JWKS</div>
+      </div>
+
+    </main>
+    <footer class="page-footer">
+      <span>Kinesis API — Documentação Técnica v0.0.1</span>
+      <span>Spring Boot 3.5.3 · Java 21 · PostgreSQL</span>
+    </footer>
+  </div>
+</div>
+<button id="back-to-top" title="Voltar ao topo">↑</button>
+<script src="../js/main.js"></script>
+</body>
+</html>

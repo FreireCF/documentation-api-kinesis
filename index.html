@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kinesis API — Documentação</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-theme">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body>
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">K</div>
+        <div class="sidebar-logo-text">
+          <span class="sidebar-logo-title">Kinesis API</span>
+          <span class="sidebar-logo-version">v0.0.1-SNAPSHOT</span>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Pesquisar...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Início</div>
+        <a href="index.html" class="nav-item active"><span class="nav-item-icon">🏠</span> Home</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Referência</div>
+        <a href="pages/entities.html" class="nav-item"><span class="nav-item-icon">🗄️</span> Entidades</a>
+        <a href="pages/dtos.html" class="nav-item"><span class="nav-item-icon">📦</span> DTOs</a>
+        <a href="pages/controllers.html" class="nav-item"><span class="nav-item-icon">🎮</span> Controllers</a>
+        <a href="pages/services.html" class="nav-item"><span class="nav-item-icon">⚙️</span> Services</a>
+        <a href="pages/repositories.html" class="nav-item"><span class="nav-item-icon">🔍</span> Repositories</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Segurança</div>
+        <a href="pages/security.html" class="nav-item"><span class="nav-item-icon">🔐</span> Segurança</a>
+        <a href="pages/security.html#jwt" class="nav-item"><span class="nav-item-icon">🎫</span> Autenticação JWT</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Endpoints</div>
+        <a href="pages/controllers.html#user-controller" class="nav-item"><span class="nav-item-icon">👤</span> /api/users</a>
+        <a href="pages/controllers.html#club-controller" class="nav-item"><span class="nav-item-icon">🏛️</span> /api/clubs</a>
+        <a href="pages/controllers.html#member-controller" class="nav-item"><span class="nav-item-icon">👥</span> /api/clubs/{id}/members</a>
+        <a href="pages/controllers.html#event-controller" class="nav-item"><span class="nav-item-icon">📅</span> /api/clubs/{id}/events</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Modelos & Fluxo</div>
+        <a href="pages/models.html" class="nav-item"><span class="nav-item-icon">📋</span> Modelos</a>
+        <a href="pages/flow.html" class="nav-item"><span class="nav-item-icon">🔄</span> Fluxo da Aplicação</a>
+        <a href="pages/exceptions.html" class="nav-item"><span class="nav-item-icon">⚠️</span> Exceções</a>
+        <a href="pages/exceptions.html#validations" class="nav-item"><span class="nav-item-icon">✅</span> Validações</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Infraestrutura</div>
+        <a href="pages/config.html" class="nav-item"><span class="nav-item-icon">🔧</span> Configurações</a>
+        <a href="pages/database.html" class="nav-item"><span class="nav-item-icon">🗃️</span> Banco de Dados</a>
+        <a href="pages/diagrams.html" class="nav-item"><span class="nav-item-icon">📊</span> Diagramas</a>
+        <a href="pages/faq.html" class="nav-item"><span class="nav-item-icon">❓</span> FAQ</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <span>Kinesis API</span>
+        <span class="breadcrumb-sep">›</span>
+        <span>Início</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+
+      <!-- Hero -->
+      <div class="hero">
+        <h1>⚡ Kinesis API</h1>
+        <p>API REST para gerenciamento de clubes esportivos — atletas, treinadores, clubes e eventos em uma única plataforma.</p>
+        <!-- <div class="hero-badges">
+          <span class="hero-badge">Spring Boot 3.5.3</span>
+          <span class="hero-badge">Java 21</span>
+          <span class="hero-badge">PostgreSQL (Supabase)</span>
+          <span class="hero-badge">JWT / ES256</span>
+          <span class="hero-badge">REST API</span>
+          <span class="hero-badge">Deploy: Railway</span>
+        </div> -->
+      </div>
+
+      <!-- Overview cards -->
+      <div class="grid-4">
+        <div class="info-card">
+          <div class="info-card-icon">🎮</div>
+          <div class="info-card-label">Controllers</div>
+          <div class="info-card-value">4</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">🗄️</div>
+          <div class="info-card-label">Entidades</div>
+          <div class="info-card-value">4</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">🔗</div>
+          <div class="info-card-label">Endpoints</div>
+          <div class="info-card-value">18</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">🔐</div>
+          <div class="info-card-label">Auth</div>
+          <div class="info-card-value">JWT</div>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <h2>📖 Descrição do Projeto</h2>
+      <p>
+        A <strong>Kinesis API</strong> é uma API REST desenvolvida com <strong>Spring Boot 3.5.3</strong> para o gerenciamento
+        de clubes esportivos. Ela permite cadastrar usuários (atletas, treinadores, coordenadores e responsáveis),
+        criar e administrar clubes, gerenciar membros dentro de cada clube e organizar eventos esportivos.
+      </p>
+      <p>
+        A autenticação é delegada inteiramente ao <strong>Supabase Auth</strong>, que emite tokens JWT assinados com algoritmo
+        <strong>ES256</strong>. A API valida esses tokens via JWKS, extraindo o <code>sub</code> (UID do Supabase) para vincular
+        cada requisição ao usuário autenticado.
+      </p>
+
+      <!-- Architecture -->
+      <h2>🏗️ Arquitetura</h2>
+      <p>A aplicação segue o padrão <strong>MVC em camadas</strong> com separação clara de responsabilidades:</p>
+
+      <div class="diagram-container">
+        <div class="mermaid">
+graph LR
+    Client([Cliente Web/Mobile]) -->|Bearer JWT| API[Spring Boot API]
+    API -->|Validação ES256| Supabase[(Supabase Auth\nJWKS)]
+    API -->|JDBC/HikariCP| DB[(PostgreSQL\nSupabase)]
+
+    subgraph Spring Boot
+        C[Controller] --> S[Service] --> R[Repository]
+        C --> SEC[SecurityConfig\nOAuth2 Resource Server]
+    end
+        </div>
+        <div class="diagram-title">Figura 1 — Arquitetura geral da Kinesis API</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">📐 Padrão Arquitetural</div>
+          <ul>
+            <li><strong>Controller:</strong> recebe requisições HTTP, chama o Service</li>
+            <li><strong>Service:</strong> contém toda regra de negócio, usa @Transactional</li>
+            <li><strong>Repository:</strong> acesso ao banco via Spring Data JPA</li>
+            <li><strong>Mapper:</strong> converte entre Entity ↔ DTO</li>
+            <li><strong>Exception Handler:</strong> tratamento global via @RestControllerAdvice</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">📦 Organização dos Pacotes</div>
+          <ul>
+            <li><code>user/</code> — Módulo de usuários</li>
+            <li><code>club/</code> — Módulo de clubes</li>
+            <li><code>clubmember/</code> — Módulo de membros</li>
+            <li><code>event/</code> — Módulo de eventos</li>
+            <li><code>common/</code> — Enums, exceções, auditoria</li>
+            <li><code>security/</code> — Configuração de segurança JWT</li>
+            <li><code>config/</code> — Configurações JPA</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Technologies -->
+      <h2>🛠️ Tecnologias</h2>
+      <div class="tech-grid">
+        <div class="tech-item"><div class="tech-item-icon">☕</div><div class="tech-item-name">Java</div><div class="tech-item-version">21 LTS</div></div>
+        <div class="tech-item"><div class="tech-item-icon">🍃</div><div class="tech-item-name">Spring Boot</div><div class="tech-item-version">3.5.3</div></div>
+        <div class="tech-item"><div class="tech-item-icon">🔒</div><div class="tech-item-name">Spring Security</div><div class="tech-item-version">6.x</div></div>
+        <div class="tech-item"><div class="tech-item-icon">🗄️</div><div class="tech-item-name">Spring Data JPA</div><div class="tech-item-version">3.x</div></div>
+        <div class="tech-item"><div class="tech-item-icon">🐘</div><div class="tech-item-name">PostgreSQL</div><div class="tech-item-version">Supabase</div></div>
+        <div class="tech-item"><div class="tech-item-icon">🔑</div><div class="tech-item-name">OAuth2 RS</div><div class="tech-item-version">ES256 / JWKS</div></div>
+        <div class="tech-item"><div class="tech-item-icon">🗝️</div><div class="tech-item-name">Supabase Auth</div><div class="tech-item-version">Identity Provider</div></div>
+        <div class="tech-item"><div class="tech-item-icon">🦁</div><div class="tech-item-name">Lombok</div><div class="tech-item-version">1.18.x</div></div>
+        <div class="tech-item"><div class="tech-item-icon">✅</div><div class="tech-item-name">Bean Validation</div><div class="tech-item-version">Jakarta 3.x</div></div>
+        <div class="tech-item"><div class="tech-item-icon">🚂</div><div class="tech-item-name">Railway</div><div class="tech-item-version">Deploy PaaS</div></div>
+        <div class="tech-item"><div class="tech-item-icon">🐳</div><div class="tech-item-name">Docker</div><div class="tech-item-version">Multi-stage</div></div>
+        <div class="tech-item"><div class="tech-item-icon">🏊</div><div class="tech-item-name">HikariCP</div><div class="tech-item-version">Pool size: 5</div></div>
+      </div>
+
+      <!-- 
+      Directory Structure
+      <h2>📁 Estrutura de Diretórios</h2>
+      <div class="dir-tree">
+<span class="dir">kinesis/</span>
+├── <span class="dir">src/main/java/com/ifma/kinesis/</span>
+│   ├── <span class="file">EsportivaCrudApplication.java</span>           <span class="comment"># Entry point</span>
+│   ├── <span class="dir">club/</span>
+│   │   ├── <span class="dir">controller/</span>  <span class="file">ClubController.java</span>
+│   │   ├── <span class="dir">dto/request/</span> <span class="file">CreateClubRequest.java</span> · <span class="file">UpdateClubRequest.java</span>
+│   │   ├── <span class="dir">dto/response/</span><span class="file">ClubResponse.java</span>
+│   │   ├── <span class="dir">entity/</span>      <span class="file">Club.java</span>
+│   │   ├── <span class="dir">mapper/</span>      <span class="file">ClubMapper.java</span>
+│   │   ├── <span class="dir">repository/</span>  <span class="file">ClubRepository.java</span>
+│   │   └── <span class="dir">service/</span>     <span class="file">ClubService.java</span>
+│   ├── <span class="dir">clubmember/</span>
+│   │   ├── <span class="dir">controller/</span>  <span class="file">ClubMemberController.java</span>
+│   │   ├── <span class="dir">dto/request/</span> <span class="file">AddMemberRequest.java</span> · <span class="file">UpdateMemberRoleRequest.java</span>
+│   │   ├── <span class="dir">dto/response/</span><span class="file">ClubMemberResponse.java</span>
+│   │   ├── <span class="dir">entity/</span>      <span class="file">ClubMember.java</span>
+│   │   ├── <span class="dir">mapper/</span>      <span class="file">ClubMemberMapper.java</span>
+│   │   ├── <span class="dir">repository/</span>  <span class="file">ClubMemberRepository.java</span>
+│   │   └── <span class="dir">service/</span>     <span class="file">ClubMemberService.java</span>
+│   ├── <span class="dir">common/</span>
+│   │   ├── <span class="dir">audit/</span>       <span class="file">AuditableEntity.java</span>
+│   │   ├── <span class="dir">enums/</span>       <span class="file">UserRole.java</span> · <span class="file">ClubRole.java</span> · <span class="file">EventCategory.java</span> · <span class="file">EventStatus.java</span>
+│   │   └── <span class="dir">exception/</span>  <span class="file">ApiError.java</span> · <span class="file">BusinessException.java</span> · <span class="file">NotFoundException.java</span> · <span class="file">GlobalExceptionHandler.java</span>
+│   ├── <span class="dir">config/</span>        <span class="file">JpaAuditingConfig.java</span>
+│   ├── <span class="dir">event/</span>
+│   │   ├── <span class="dir">controller/</span>  <span class="file">EventController.java</span>
+│   │   ├── <span class="dir">dto/request/</span> <span class="file">CreateEventRequest.java</span> · <span class="file">UpdateEventRequest.java</span>
+│   │   ├── <span class="dir">dto/response/</span><span class="file">EventResponse.java</span>
+│   │   ├── <span class="dir">entity/</span>      <span class="file">Event.java</span>
+│   │   ├── <span class="dir">mapper/</span>      <span class="file">EventMapper.java</span>
+│   │   ├── <span class="dir">repository/</span>  <span class="file">EventRepository.java</span>
+│   │   └── <span class="dir">service/</span>     <span class="file">EventService.java</span>
+│   ├── <span class="dir">security/</span>
+│   │   ├── <span class="file">SecurityConfig.java</span>
+│   │   ├── <span class="file">JwtAuthenticationFilter.java</span> <span class="comment"># Arquivo presente, sem implementação</span>
+│   │   └── <span class="file">JwtService.java</span>              <span class="comment"># Arquivo presente, sem implementação</span>
+│   └── <span class="dir">user/</span>
+│       ├── <span class="dir">controller/</span>  <span class="file">UserController.java</span>
+│       ├── <span class="dir">dto/request/</span> <span class="file">CreateUserRequest.java</span> · <span class="file">UpdateUserRequest.java</span>
+│       ├── <span class="dir">dto/response/</span><span class="file">UserResponse.java</span>
+│       ├── <span class="dir">entity/</span>      <span class="file">User.java</span>
+│       ├── <span class="dir">mapper/</span>      <span class="file">UserMapper.java</span>
+│       ├── <span class="dir">repository/</span>  <span class="file">UserRepository.java</span>
+│       └── <span class="dir">service/</span>     <span class="file">UserService.java</span>
+├── <span class="dir">src/main/resources/</span>
+│   └── <span class="file">application.properties</span>
+├── <span class="file">Dockerfile</span>
+└── <span class="file">pom.xml</span>
+      </div>
+  -->
+
+      <!-- API Overview -->
+      <h2>🗺️ Visão Geral dos Endpoints</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Método</th>
+              <th>URL</th>
+              <th>Descrição</th>
+              <th>Auth</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="badge badge-get">GET</span></td><td><code>/api/users</code></td><td>Listar todos os usuários</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-get">GET</span></td><td><code>/api/users/{id}</code></td><td>Buscar usuário por ID</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-post">POST</span></td><td><code>/api/users</code></td><td>Criar perfil de usuário</td><td>✅ (JWT)</td></tr>
+            <tr><td><span class="badge badge-put">PUT</span></td><td><code>/api/users/{id}</code></td><td>Atualizar usuário</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-delete">DELETE</span></td><td><code>/api/users/{id}</code></td><td>Excluir usuário</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-get">GET</span></td><td><code>/api/clubs</code></td><td>Listar clubes</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-get">GET</span></td><td><code>/api/clubs/{id}</code></td><td>Buscar clube por ID</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-post">POST</span></td><td><code>/api/clubs</code></td><td>Criar clube</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-put">PUT</span></td><td><code>/api/clubs/{id}</code></td><td>Atualizar clube</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-delete">DELETE</span></td><td><code>/api/clubs/{id}</code></td><td>Excluir clube</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-get">GET</span></td><td><code>/api/clubs/{clubId}/members</code></td><td>Listar membros do clube</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-post">POST</span></td><td><code>/api/clubs/{clubId}/members</code></td><td>Adicionar membro</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-put">PUT</span></td><td><code>/api/clubs/{clubId}/members/{memberId}</code></td><td>Atualizar role do membro</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-delete">DELETE</span></td><td><code>/api/clubs/{clubId}/members/{memberId}</code></td><td>Remover membro</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-get">GET</span></td><td><code>/api/clubs/{clubId}/events</code></td><td>Listar eventos do clube</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-get">GET</span></td><td><code>/api/clubs/{clubId}/events/{eventId}</code></td><td>Buscar evento</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-post">POST</span></td><td><code>/api/clubs/{clubId}/events</code></td><td>Criar evento</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-put">PUT</span></td><td><code>/api/clubs/{clubId}/events/{eventId}</code></td><td>Atualizar evento</td><td>✅</td></tr>
+            <tr><td><span class="badge badge-delete">DELETE</span></td><td><code>/api/clubs/{clubId}/events/{eventId}</code></td><td>Excluir evento</td><td>✅</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">🔐 Autenticação</div>
+        Todos os endpoints requerem o header <code>Authorization: Bearer &lt;JWT_TOKEN&gt;</code>.
+        O token deve ser emitido pelo <strong>Supabase Auth</strong> e assinado com <strong>ES256</strong>.
+      </div>
+
+    </main>
+
+    <footer class="page-footer">
+      <span>Kinesis API — Documentação Técnica v1.0.1</span>
+      <span>Spring Boot 3.5.3 · Java 21 · PostgreSQL</span>
+    </footer>
+  </div>
+</div>
+
+<button id="back-to-top" title="Voltar ao topo">↑</button>
+<script src="js/main.js"></script>
+</body>
+</html>

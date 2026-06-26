@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entidades — Kinesis API</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-theme">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">K</div>
+        <div class="sidebar-logo-text">
+          <span class="sidebar-logo-title">Kinesis API</span>
+          <span class="sidebar-logo-version">v0.0.1-SNAPSHOT</span>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Pesquisar...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Início</div>
+        <a href="../index.html" class="nav-item"><span class="nav-item-icon">🏠</span> Home</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Referência</div>
+        <a href="entities.html" class="nav-item active"><span class="nav-item-icon">🗄️</span> Entidades</a>
+        <a href="dtos.html" class="nav-item"><span class="nav-item-icon">📦</span> DTOs</a>
+        <a href="controllers.html" class="nav-item"><span class="nav-item-icon">🎮</span> Controllers</a>
+        <a href="services.html" class="nav-item"><span class="nav-item-icon">⚙️</span> Services</a>
+        <a href="repositories.html" class="nav-item"><span class="nav-item-icon">🔍</span> Repositories</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Segurança</div>
+        <a href="security.html" class="nav-item"><span class="nav-item-icon">🔐</span> Segurança</a>
+        <a href="security.html#jwt" class="nav-item"><span class="nav-item-icon">🎫</span> Autenticação JWT</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Endpoints</div>
+        <a href="controllers.html#user-controller" class="nav-item"><span class="nav-item-icon">👤</span> /api/users</a>
+        <a href="controllers.html#club-controller" class="nav-item"><span class="nav-item-icon">🏛️</span> /api/clubs</a>
+        <a href="controllers.html#member-controller" class="nav-item"><span class="nav-item-icon">👥</span> /api/clubs/{id}/members</a>
+        <a href="controllers.html#event-controller" class="nav-item"><span class="nav-item-icon">📅</span> /api/clubs/{id}/events</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Modelos & Fluxo</div>
+        <a href="models.html" class="nav-item"><span class="nav-item-icon">📋</span> Modelos</a>
+        <a href="flow.html" class="nav-item"><span class="nav-item-icon">🔄</span> Fluxo da Aplicação</a>
+        <a href="exceptions.html" class="nav-item"><span class="nav-item-icon">⚠️</span> Exceções</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Infraestrutura</div>
+        <a href="config.html" class="nav-item"><span class="nav-item-icon">🔧</span> Configurações</a>
+        <a href="database.html" class="nav-item"><span class="nav-item-icon">🗃️</span> Banco de Dados</a>
+        <a href="diagrams.html" class="nav-item"><span class="nav-item-icon">📊</span> Diagramas</a>
+        <a href="faq.html" class="nav-item"><span class="nav-item-icon">❓</span> FAQ</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="../index.html">Kinesis API</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>Entidades</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <h1>🗄️ Entidades JPA</h1>
+      <p>As entidades representam as tabelas do banco de dados mapeadas via <strong>JPA/Hibernate</strong>. Todas herdam de <code>AuditableEntity</code> e usam UUID como chave primária com geração automática (<code>GenerationType.UUID</code>).</p>
+
+      <!-- AuditableEntity -->
+      <h2 id="auditable">AuditableEntity <span class="since">MappedSuperclass</span></h2>
+      <p>Superclasse abstrata que fornece campos de auditoria automática para todas as entidades.</p>
+      <div class="card">
+        <div class="card-title">📁 <code>common/audit/AuditableEntity.java</code></div>
+        <pre><code class="language-java">@MappedSuperclass
+@EntityListeners(AuditingEntityListener.class)
+public abstract class AuditableEntity {
+
+    @CreatedDate
+    @Column(updatable = false)
+    private LocalDateTime createdAt;
+
+    @LastModifiedDate
+    private LocalDateTime updatedAt;
+
+    @Column(nullable = false)
+    private boolean deleted = false;
+}</code></pre>
+      </div>
+
+      <div class="callout callout-warning">
+        <div class="callout-title">⚠️ Observação Técnica</div>
+        O campo <code>deleted</code> sugere suporte a <strong>soft delete</strong>, porém todos os Services utilizam exclusão física (<code>repository.deleteById()</code>). O campo é persistido com valor <code>false</code> mas nunca é alterado pelo sistema atual.
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Tipo</th><th>Descrição</th></tr></thead>
+          <tbody>
+            <tr><td><code>createdAt</code></td><td><code>LocalDateTime</code></td><td>Preenchido automaticamente na criação (<code>@CreatedDate</code>)</td></tr>
+            <tr><td><code>updatedAt</code></td><td><code>LocalDateTime</code></td><td>Atualizado automaticamente em cada save (<code>@LastModifiedDate</code>)</td></tr>
+            <tr><td><code>deleted</code></td><td><code>boolean</code></td><td>Sempre <code>false</code> — soft delete não implementado</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- User -->
+      <h2 id="user">User <span class="since">@Entity → users</span></h2>
+      <p>Representa um perfil de usuário dentro da plataforma. O <code>supabaseUid</code> é o vínculo entre o perfil na API e a identidade no Supabase Auth.</p>
+      <div class="card">
+        <div class="card-title">📁 <code>user/entity/User.java</code></div>
+        <pre><code class="language-java">@Entity
+@Table(name = "users")
+public class User extends AuditableEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(unique = true, nullable = false)
+    private String supabaseUid;
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    @Column(unique = true, nullable = false)
+    private String email;
+
+    private String phone;
+    private String avatarUrl;
+    private String bio;
+    private LocalDate birthDate;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "system_role", nullable = false)
+    @ColumnTransformer(write = "?::user_role")
+    private UserRole systemRole = UserRole.ATHLETE;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List&lt;ClubMember&gt; memberships = new ArrayList&lt;&gt;();
+}</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Coluna</th><th>Tipo</th><th>Restrições</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td><code>id</code></td><td><code>UUID</code></td><td>PK, gerado automaticamente</td></tr>
+            <tr><td><code>supabaseUid</code></td><td><code>supabase_uid</code></td><td><code>String</code></td><td>UNIQUE, NOT NULL — sub do JWT</td></tr>
+            <tr><td><code>name</code></td><td><code>name</code></td><td><code>String(100)</code></td><td>NOT NULL</td></tr>
+            <tr><td><code>email</code></td><td><code>email</code></td><td><code>String</code></td><td>UNIQUE, NOT NULL</td></tr>
+            <tr><td><code>phone</code></td><td><code>phone</code></td><td><code>String</code></td><td>Opcional</td></tr>
+            <tr><td><code>avatarUrl</code></td><td><code>avatar_url</code></td><td><code>String</code></td><td>Opcional</td></tr>
+            <tr><td><code>bio</code></td><td><code>bio</code></td><td><code>String</code></td><td>Opcional</td></tr>
+            <tr><td><code>birthDate</code></td><td><code>birth_date</code></td><td><code>LocalDate</code></td><td>Opcional</td></tr>
+            <tr><td><code>systemRole</code></td><td><code>system_role</code></td><td><code>UserRole</code> (enum)</td><td>NOT NULL, padrão: ATHLETE. Cast via <code>::user_role</code></td></tr>
+            <tr><td><code>memberships</code></td><td>—</td><td><code>List&lt;ClubMember&gt;</code></td><td>Relação @OneToMany com cascade ALL</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">UserRole — Enum</div>
+          <ul>
+            <li><code>COORDINATOR</code> — Coordenador</li>
+            <li><code>TRAINER</code> — Treinador</li>
+            <li><code>ATHLETE</code> — Atleta (padrão)</li>
+            <li><code>GUARDIAN</code> — Responsável</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Anotações Especiais</div>
+          <ul>
+            <li><code>@ColumnTransformer(write = "?::user_role")</code> — necessário para PostgreSQL aceitar o valor como tipo enum nativo</li>
+            <li><code>GenerationType.UUID</code> — geração automática de UUID pelo Hibernate</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Club -->
+      <h2 id="club">Club <span class="since">@Entity → clubs</span></h2>
+      <p>Representa um clube esportivo. Cada clube possui um <code>inviteCode</code> único de 6 caracteres gerado automaticamente no momento da criação.</p>
+      <div class="card">
+        <div class="card-title">📁 <code>club/entity/Club.java</code></div>
+        <pre><code class="language-java">@Entity
+@Table(name = "clubs")
+public class Club extends AuditableEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @Column(nullable = false, length = 100)
+    private String name;
+
+    private String description;
+    private String logoUrl;
+    private String sport;
+
+    @Column(unique = true, nullable = false, length = 6)
+    private String inviteCode;
+
+    @Column(nullable = false)
+    private boolean active = true;
+
+    @OneToMany(mappedBy = "club", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List&lt;ClubMember&gt; members = new ArrayList&lt;&gt;();
+
+    @OneToMany(mappedBy = "club", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List&lt;Event&gt; events = new ArrayList&lt;&gt;();
+}</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Coluna</th><th>Tipo</th><th>Restrições</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td><code>id</code></td><td><code>UUID</code></td><td>PK, gerado automaticamente</td></tr>
+            <tr><td><code>name</code></td><td><code>name</code></td><td><code>String(100)</code></td><td>NOT NULL</td></tr>
+            <tr><td><code>description</code></td><td><code>description</code></td><td><code>String</code></td><td>Opcional</td></tr>
+            <tr><td><code>logoUrl</code></td><td><code>logo_url</code></td><td><code>String</code></td><td>Opcional</td></tr>
+            <tr><td><code>sport</code></td><td><code>sport</code></td><td><code>String</code></td><td>Opcional</td></tr>
+            <tr><td><code>inviteCode</code></td><td><code>invite_code</code></td><td><code>String(6)</code></td><td>UNIQUE, NOT NULL — gerado com SecureRandom</td></tr>
+            <tr><td><code>active</code></td><td><code>active</code></td><td><code>boolean</code></td><td>NOT NULL, padrão: <code>true</code></td></tr>
+            <tr><td><code>members</code></td><td>—</td><td><code>List&lt;ClubMember&gt;</code></td><td>@OneToMany cascade ALL</td></tr>
+            <tr><td><code>events</code></td><td>—</td><td><code>List&lt;Event&gt;</code></td><td>@OneToMany cascade ALL</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">ℹ️ inviteCode</div>
+        O código de convite é gerado no <strong>ClubService</strong> via <code>SecureRandom</code> com caracteres alfanuméricos (A-Z, 0-9). O sistema verifica unicidade antes de persistir.
+      </div>
+
+      <!-- ClubMember -->
+      <h2 id="clubmember">ClubMember <span class="since">@Entity → club_members</span></h2>
+      <p>Tabela de junção entre <code>User</code> e <code>Club</code>, com metadados da associação: papel no clube, data de entrada e status ativo.</p>
+      <div class="card">
+        <div class="card-title">📁 <code>clubmember/entity/ClubMember.java</code></div>
+        <pre><code class="language-java">@Entity
+@Table(
+    name = "club_members",
+    uniqueConstraints = @UniqueConstraint(columnNames = {"club_id", "user_id"})
+)
+public class ClubMember extends AuditableEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "club_id", nullable = false)
+    private Club club;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    @ColumnTransformer(write = "?::club_role")
+    private ClubRole role;
+
+    private LocalDateTime joinedAt;
+
+    @Column(nullable = false)
+    private boolean active = true;
+}</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Coluna</th><th>Tipo</th><th>Restrições</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td><code>id</code></td><td><code>UUID</code></td><td>PK</td></tr>
+            <tr><td><code>club</code></td><td><code>club_id</code></td><td><code>Club</code></td><td>FK, NOT NULL</td></tr>
+            <tr><td><code>user</code></td><td><code>user_id</code></td><td><code>User</code></td><td>FK, NOT NULL</td></tr>
+            <tr><td><code>role</code></td><td><code>role</code></td><td><code>ClubRole</code> (enum)</td><td>NOT NULL. Cast via <code>::club_role</code></td></tr>
+            <tr><td><code>joinedAt</code></td><td><code>joined_at</code></td><td><code>LocalDateTime</code></td><td>Opcional</td></tr>
+            <tr><td><code>active</code></td><td><code>active</code></td><td><code>boolean</code></td><td>NOT NULL, padrão: <code>true</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <div class="card-title">ClubRole — Enum</div>
+        <div class="grid-3">
+          <div><strong>COORDINATOR</strong><br><small>Coordenador do clube</small></div>
+          <div><strong>TRAINER</strong><br><small>Treinador</small></div>
+          <div><strong>ATHLETE</strong><br><small>Atleta (padrão ao adicionar membro)</small></div>
+        </div>
+      </div>
+
+      <!-- Event -->
+      <h2 id="event">Event <span class="since">@Entity → events</span></h2>
+      <p>Representa um evento esportivo vinculado a um clube. Cada evento tem uma categoria, status e pode ser aberto a todos os membros ou restrito.</p>
+      <div class="card">
+        <div class="card-title">📁 <code>event/entity/Event.java</code></div>
+        <pre><code class="language-java">@Entity
+@Table(name = "events")
+public class Event extends AuditableEntity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "club_id", nullable = false)
+    private Club club;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by", nullable = false)
+    private User createdBy;
+
+    @Column(nullable = false)
+    private String title;
+
+    private String description;
+
+    @Column(nullable = false)
+    private LocalDateTime startsAt;
+
+    private LocalDateTime endsAt;
+    private String location;
+
+    @Enumerated(EnumType.STRING)
+    @ColumnTransformer(write = "?::event_category")
+    private EventCategory category;
+
+    @Enumerated(EnumType.STRING)
+    @ColumnTransformer(write = "?::event_status")
+    private EventStatus status;
+
+    @Column(nullable = false)
+    private boolean allMembers = false;
+}</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Coluna</th><th>Tipo</th><th>Restrições</th></tr></thead>
+          <tbody>
+            <tr><td><code>id</code></td><td><code>id</code></td><td><code>UUID</code></td><td>PK</td></tr>
+            <tr><td><code>club</code></td><td><code>club_id</code></td><td><code>Club</code></td><td>FK, NOT NULL</td></tr>
+            <tr><td><code>createdBy</code></td><td><code>created_by</code></td><td><code>User</code></td><td>FK, NOT NULL</td></tr>
+            <tr><td><code>title</code></td><td><code>title</code></td><td><code>String</code></td><td>NOT NULL</td></tr>
+            <tr><td><code>description</code></td><td><code>description</code></td><td><code>String</code></td><td>Opcional</td></tr>
+            <tr><td><code>startsAt</code></td><td><code>starts_at</code></td><td><code>LocalDateTime</code></td><td>NOT NULL</td></tr>
+            <tr><td><code>endsAt</code></td><td><code>ends_at</code></td><td><code>LocalDateTime</code></td><td>Opcional, mas validado &gt; startsAt</td></tr>
+            <tr><td><code>location</code></td><td><code>location</code></td><td><code>String</code></td><td>Opcional</td></tr>
+            <tr><td><code>category</code></td><td><code>category</code></td><td><code>EventCategory</code></td><td>Opcional. Cast via <code>::event_category</code></td></tr>
+            <tr><td><code>status</code></td><td><code>status</code></td><td><code>EventStatus</code></td><td>Opcional. Cast via <code>::event_status</code></td></tr>
+            <tr><td><code>allMembers</code></td><td><code>all_members</code></td><td><code>boolean</code></td><td>NOT NULL, padrão: <code>false</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">EventCategory — Enum</div>
+          <ul>
+            <li><code>TRAINING</code> — Treino</li>
+            <li><code>GAME</code> — Jogo / Partida</li>
+            <li><code>MEETING</code> — Reunião</li>
+            <li><code>SOCIAL</code> — Evento social</li>
+            <li><code>OTHER</code> — Outro</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">EventStatus — Enum</div>
+          <ul>
+            <li><code>SCHEDULED</code> — Agendado</li>
+            <li><code>CANCELLED</code> — Cancelado</li>
+            <li><code>DONE</code> — Concluído</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout callout-warning">
+        <div class="callout-title">⚠️ Observação Técnica</div>
+        O campo <code>createdBy</code> é recebido via <strong>corpo da requisição</strong> (campo <code>createdBy</code> no <code>CreateEventRequest</code>), e não extraído do JWT autenticado. Isso permite que qualquer usuário autenticado crie um evento em nome de outro usuário, desde que conheça o UUID.
+      </div>
+
+      <!-- Diagrama ER resumido -->
+      <h2>📊 Diagrama de Relacionamentos</h2>
+      <div class="diagram-container">
+        <div class="mermaid">
+erDiagram
+    USER {
+        UUID id PK
+        string supabaseUid UK
+        string name
+        string email UK
+        string phone
+        string avatarUrl
+        string bio
+        date birthDate
+        enum systemRole
+    }
+    CLUB {
+        UUID id PK
+        string name
+        string description
+        string logoUrl
+        string sport
+        string inviteCode UK
+        boolean active
+    }
+    CLUB_MEMBERS {
+        UUID id PK
+        UUID club_id FK
+        UUID user_id FK
+        enum role
+        datetime joinedAt
+        boolean active
+    }
+    EVENTS {
+        UUID id PK
+        UUID club_id FK
+        UUID created_by FK
+        string title
+        datetime startsAt
+        datetime endsAt
+        string location
+        enum category
+        enum status
+        boolean allMembers
+    }
+
+    USER ||--o{ CLUB_MEMBERS : "é membro de"
+    CLUB ||--o{ CLUB_MEMBERS : "tem"
+    CLUB ||--o{ EVENTS : "realiza"
+    USER ||--o{ EVENTS : "cria"
+        </div>
+        <div class="diagram-title">Figura — Diagrama Entidade-Relacionamento simplificado</div>
+      </div>
+
+    </main>
+    <footer class="page-footer">
+      <span>Kinesis API — Documentação Técnica v0.0.1</span>
+      <span>Spring Boot 3.5.3 · Java 21 · PostgreSQL</span>
+    </footer>
+  </div>
+</div>
+<button id="back-to-top" title="Voltar ao topo">↑</button>
+<script src="../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controllers — Kinesis API</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-theme">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">K</div>
+        <div class="sidebar-logo-text">
+          <span class="sidebar-logo-title">Kinesis API</span>
+          <span class="sidebar-logo-version">v0.0.1-SNAPSHOT</span>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Pesquisar...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Início</div>
+        <a href="../index.html" class="nav-item"><span class="nav-item-icon">🏠</span> Home</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Referência</div>
+        <a href="entities.html" class="nav-item"><span class="nav-item-icon">🗄️</span> Entidades</a>
+        <a href="dtos.html" class="nav-item"><span class="nav-item-icon">📦</span> DTOs</a>
+        <a href="controllers.html" class="nav-item active"><span class="nav-item-icon">🎮</span> Controllers</a>
+        <a href="services.html" class="nav-item"><span class="nav-item-icon">⚙️</span> Services</a>
+        <a href="repositories.html" class="nav-item"><span class="nav-item-icon">🔍</span> Repositories</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Segurança</div>
+        <a href="security.html" class="nav-item"><span class="nav-item-icon">🔐</span> Segurança</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Endpoints</div>
+        <a href="#user-controller" class="nav-item"><span class="nav-item-icon">👤</span> /api/users</a>
+        <a href="#club-controller" class="nav-item"><span class="nav-item-icon">🏛️</span> /api/clubs</a>
+        <a href="#member-controller" class="nav-item"><span class="nav-item-icon">👥</span> /api/clubs/{id}/members</a>
+        <a href="#event-controller" class="nav-item"><span class="nav-item-icon">📅</span> /api/clubs/{id}/events</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Modelos & Fluxo</div>
+        <a href="models.html" class="nav-item"><span class="nav-item-icon">📋</span> Modelos</a>
+        <a href="flow.html" class="nav-item"><span class="nav-item-icon">🔄</span> Fluxo</a>
+        <a href="exceptions.html" class="nav-item"><span class="nav-item-icon">⚠️</span> Exceções</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Infraestrutura</div>
+        <a href="config.html" class="nav-item"><span class="nav-item-icon">🔧</span> Configurações</a>
+        <a href="database.html" class="nav-item"><span class="nav-item-icon">🗃️</span> Banco de Dados</a>
+        <a href="diagrams.html" class="nav-item"><span class="nav-item-icon">📊</span> Diagramas</a>
+        <a href="faq.html" class="nav-item"><span class="nav-item-icon">❓</span> FAQ</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="../index.html">Kinesis API</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>Controllers</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <h1>🎮 Controllers</h1>
+      <p>Os controllers recebem as requisições HTTP, delegam a lógica para os Services e retornam as respostas ao cliente. Todos estão sob o prefixo <code>/api</code> e exigem autenticação JWT.</p>
+
+      <div class="callout callout-info">
+        <div class="callout-title">🔐 Autenticação</div>
+        Todos os endpoints requerem <code>Authorization: Bearer &lt;JWT&gt;</code>. O JWT deve ser emitido pelo Supabase Auth com algoritmo ES256.
+      </div>
+
+      <!-- ===== USER CONTROLLER ===== -->
+      <h2 id="user-controller">👤 UserController</h2>
+      <p>Gerencia o cadastro e manutenção dos perfis de usuário. O endpoint de criação injeta o <code>supabaseUid</code> diretamente do JWT autenticado.</p>
+      <div class="card">
+        <div class="card-title">📁 <code>user/controller/UserController.java</code> — <code>@RequestMapping("/api/users")</code></div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-get">GET</span>
+          <span class="endpoint-path">/api/users</span>
+          <span class="endpoint-summary">Listar todos os usuários</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="grid-2">
+            <div>
+              <p><strong>Response 200</strong></p>
+              <pre><code class="language-json">[
+  {
+    "id": "uuid",
+    "name": "João Silva",
+    "email": "joao@email.com",
+    "phone": "98999990000",
+    "avatarUrl": "https://...",
+    "bio": "Atleta de futebol",
+    "birthDate": "1995-05-20",
+    "systemRole": "ATHLETE"
+  }
+]</code></pre>
+            </div>
+            <div>
+              <p><strong>Implementação</strong></p>
+              <pre><code class="language-java">@GetMapping
+public ResponseEntity&lt;List&lt;UserResponse&gt;&gt; findAll() {
+    return ResponseEntity.ok(userService.findAll());
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-get">GET</span>
+          <span class="endpoint-path">/api/users/{id}</span>
+          <span class="endpoint-summary">Buscar usuário por ID</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="grid-2">
+            <div>
+              <p><strong>Path Variable</strong></p>
+              <div class="table-wrap"><table><tbody>
+                <tr><td><code>id</code></td><td><code>UUID</code></td><td>ID do usuário</td></tr>
+              </tbody></table></div>
+              <p><strong>Response 200</strong> — <code>UserResponse</code></p>
+              <p><strong>Response 404</strong> — <code>NotFoundException</code></p>
+            </div>
+            <div>
+              <pre><code class="language-java">@GetMapping("/{id}")
+public ResponseEntity&lt;UserResponse&gt; findById(@PathVariable UUID id) {
+    return ResponseEntity.ok(userService.findById(id));
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-post">POST</span>
+          <span class="endpoint-path">/api/users</span>
+          <span class="endpoint-summary">Criar perfil de usuário</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="grid-2">
+            <div>
+              <p><strong>Request Body</strong> — <code>CreateUserRequest</code></p>
+              <pre><code class="language-json">{
+  "name": "João Silva",
+  "email": "joao@email.com",
+  "phone": "98999990000",
+  "systemRole": "ATHLETE"
+}</code></pre>
+              <p><strong>Response 201</strong> — <code>UserResponse</code></p>
+              <p><strong>Response 409</strong> — Email ou supabaseUid já cadastrado</p>
+            </div>
+            <div>
+              <pre><code class="language-java">@PostMapping
+public ResponseEntity&lt;UserResponse&gt; create(
+    @RequestBody @Valid CreateUserRequest request,
+    @AuthenticationPrincipal Jwt jwt
+) {
+    String supabaseUid = jwt.getSubject();
+    return ResponseEntity
+        .status(HttpStatus.CREATED)
+        .body(userService.create(request, supabaseUid));
+}</code></pre>
+              <div class="callout callout-info" style="margin-top:12px">
+                O <code>supabaseUid</code> é extraído do JWT via <code>jwt.getSubject()</code> e passado para o Service — o cliente não precisa enviá-lo.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-put">PUT</span>
+          <span class="endpoint-path">/api/users/{id}</span>
+          <span class="endpoint-summary">Atualizar usuário</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="grid-2">
+            <div>
+              <p><strong>Request Body</strong> — <code>UpdateUserRequest</code> (todos opcionais)</p>
+              <pre><code class="language-json">{
+  "name": "João Atualizado",
+  "phone": "98888880000"
+}</code></pre>
+              <p><strong>Response 200</strong> — <code>UserResponse</code></p>
+              <p><strong>Response 404</strong> — Usuário não encontrado</p>
+            </div>
+            <div>
+              <pre><code class="language-java">@PutMapping("/{id}")
+public ResponseEntity&lt;UserResponse&gt; update(
+    @PathVariable UUID id,
+    @RequestBody UpdateUserRequest request
+) {
+    return ResponseEntity.ok(userService.update(id, request));
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-delete">DELETE</span>
+          <span class="endpoint-path">/api/users/{id}</span>
+          <span class="endpoint-summary">Excluir usuário</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p><strong>Response 204</strong> — No Content</p>
+          <p><strong>Response 404</strong> — Usuário não encontrado</p>
+          <pre><code class="language-java">@DeleteMapping("/{id}")
+public ResponseEntity&lt;Void&gt; delete(@PathVariable UUID id) {
+    userService.delete(id);
+    return ResponseEntity.noContent().build();
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- ===== CLUB CONTROLLER ===== -->
+      <h2 id="club-controller">🏛️ ClubController</h2>
+      <p>Gerencia o ciclo de vida dos clubes esportivos. O <code>inviteCode</code> é gerado automaticamente na criação.</p>
+      <div class="card">
+        <div class="card-title">📁 <code>club/controller/ClubController.java</code> — <code>@RequestMapping("/api/clubs")</code></div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-get">GET</span>
+          <span class="endpoint-path">/api/clubs</span>
+          <span class="endpoint-summary">Listar todos os clubes</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p><strong>Response 200</strong> — <code>List&lt;ClubResponse&gt;</code></p>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-get">GET</span>
+          <span class="endpoint-path">/api/clubs/{id}</span>
+          <span class="endpoint-summary">Buscar clube por ID</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p><strong>Response 200</strong> — <code>ClubResponse</code></p>
+          <p><strong>Response 404</strong> — Clube não encontrado</p>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-post">POST</span>
+          <span class="endpoint-path">/api/clubs</span>
+          <span class="endpoint-summary">Criar clube</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="grid-2">
+            <div>
+              <p><strong>Request Body</strong> — <code>CreateClubRequest</code></p>
+              <pre><code class="language-json">{
+  "name": "Clube Atlético",
+  "description": "Clube de futebol",
+  "sport": "Futebol"
+}</code></pre>
+              <p><strong>Response 201</strong> — <code>ClubResponse</code> com <code>inviteCode</code> gerado</p>
+            </div>
+            <div>
+              <pre><code class="language-java">@PostMapping
+public ResponseEntity&lt;ClubResponse&gt; create(
+    @RequestBody @Valid CreateClubRequest request
+) {
+    return ResponseEntity
+        .status(HttpStatus.CREATED)
+        .body(clubService.create(request));
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-put">PUT</span>
+          <span class="endpoint-path">/api/clubs/{id}</span>
+          <span class="endpoint-summary">Atualizar clube</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p><strong>Request Body</strong> — <code>UpdateClubRequest</code> (todos opcionais)</p>
+          <p><strong>Response 200</strong> — <code>ClubResponse</code></p>
+          <p><strong>Response 404</strong> — Clube não encontrado</p>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-delete">DELETE</span>
+          <span class="endpoint-path">/api/clubs/{id}</span>
+          <span class="endpoint-summary">Excluir clube</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p><strong>Response 204</strong> — No Content</p>
+          <p><strong>Response 404</strong> — Clube não encontrado</p>
+        </div>
+      </div>
+
+      <!-- ===== CLUB MEMBER CONTROLLER ===== -->
+      <h2 id="member-controller">👥 ClubMemberController</h2>
+      <p>Gerencia os membros de cada clube. Todos os endpoints são aninhados sob <code>/api/clubs/{clubId}/members</code>.</p>
+      <div class="card">
+        <div class="card-title">📁 <code>clubmember/controller/ClubMemberController.java</code> — <code>@RequestMapping("/api/clubs/{clubId}/members")</code></div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-get">GET</span>
+          <span class="endpoint-path">/api/clubs/{clubId}/members</span>
+          <span class="endpoint-summary">Listar membros do clube</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p><strong>Response 200</strong> — <code>List&lt;ClubMemberResponse&gt;</code></p>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-post">POST</span>
+          <span class="endpoint-path">/api/clubs/{clubId}/members</span>
+          <span class="endpoint-summary">Adicionar membro ao clube</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="grid-2">
+            <div>
+              <p><strong>Request Body</strong> — <code>AddMemberRequest</code></p>
+              <pre><code class="language-json">{
+  "userId": "uuid-do-usuario",
+  "role": "ATHLETE"
+}</code></pre>
+              <p><strong>Response 201</strong> — <code>ClubMemberResponse</code></p>
+              <p><strong>Response 400</strong> — Usuário já é membro do clube</p>
+              <p><strong>Response 404</strong> — Clube ou usuário não encontrado</p>
+            </div>
+            <div>
+              <pre><code class="language-java">@PostMapping
+public ResponseEntity&lt;ClubMemberResponse&gt; addMember(
+    @PathVariable UUID clubId,
+    @RequestBody @Valid AddMemberRequest request
+) {
+    return ResponseEntity
+        .status(HttpStatus.CREATED)
+        .body(clubMemberService.addMember(clubId, request));
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-put">PUT</span>
+          <span class="endpoint-path">/api/clubs/{clubId}/members/{memberId}</span>
+          <span class="endpoint-summary">Atualizar papel do membro</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p><strong>Request Body</strong> — <code>UpdateMemberRoleRequest</code></p>
+          <pre><code class="language-json">{ "role": "TRAINER" }</code></pre>
+          <p><strong>Response 200</strong> — <code>ClubMemberResponse</code></p>
+          <p><strong>Response 400</strong> — Membro não pertence ao clube informado</p>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-delete">DELETE</span>
+          <span class="endpoint-path">/api/clubs/{clubId}/members/{memberId}</span>
+          <span class="endpoint-summary">Remover membro do clube</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p><strong>Response 204</strong> — No Content</p>
+          <p><strong>Response 400</strong> — Membro não pertence ao clube informado</p>
+          <p><strong>Response 404</strong> — Membro não encontrado</p>
+        </div>
+      </div>
+
+      <!-- ===== EVENT CONTROLLER ===== -->
+      <h2 id="event-controller">📅 EventController</h2>
+      <p>Gerencia os eventos de cada clube. Todos os endpoints são aninhados sob <code>/api/clubs/{clubId}/events</code>.</p>
+      <div class="card">
+        <div class="card-title">📁 <code>event/controller/EventController.java</code> — <code>@RequestMapping("/api/clubs/{clubId}/events")</code></div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-get">GET</span>
+          <span class="endpoint-path">/api/clubs/{clubId}/events</span>
+          <span class="endpoint-summary">Listar eventos do clube</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p><strong>Response 200</strong> — <code>List&lt;EventResponse&gt;</code></p>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-get">GET</span>
+          <span class="endpoint-path">/api/clubs/{clubId}/events/{eventId}</span>
+          <span class="endpoint-summary">Buscar evento por ID</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p><strong>Response 200</strong> — <code>EventResponse</code></p>
+          <p><strong>Response 404</strong> — Evento não encontrado</p>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-post">POST</span>
+          <span class="endpoint-path">/api/clubs/{clubId}/events</span>
+          <span class="endpoint-summary">Criar evento</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="grid-2">
+            <div>
+              <p><strong>Request Body</strong> — <code>CreateEventRequest</code></p>
+              <pre><code class="language-json">{
+  "createdBy": "uuid-do-usuario",
+  "title": "Treino Semanal",
+  "startsAt": "2025-08-01T10:00:00",
+  "endsAt": "2025-08-01T12:00:00",
+  "location": "Quadra Central",
+  "category": "TRAINING",
+  "allMembers": true
+}</code></pre>
+              <p><strong>Response 201</strong> — <code>EventResponse</code></p>
+              <p><strong>Response 400</strong> — endsAt anterior a startsAt</p>
+            </div>
+            <div>
+              <pre><code class="language-java">@PostMapping
+public ResponseEntity&lt;EventResponse&gt; create(
+    @PathVariable UUID clubId,
+    @RequestBody @Valid CreateEventRequest request
+) {
+    return ResponseEntity
+        .status(HttpStatus.CREATED)
+        .body(eventService.create(clubId, request));
+}</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-put">PUT</span>
+          <span class="endpoint-path">/api/clubs/{clubId}/events/{eventId}</span>
+          <span class="endpoint-summary">Atualizar evento</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p><strong>Request Body</strong> — <code>UpdateEventRequest</code> (todos opcionais)</p>
+          <p>Permite atualizar título, descrição, datas, local, categoria, status (<code>CANCELLED</code>, <code>DONE</code>) e <code>allMembers</code>.</p>
+          <p><strong>Response 200</strong> — <code>EventResponse</code></p>
+          <p><strong>Response 400</strong> — Evento não pertence ao clube informado</p>
+        </div>
+      </div>
+
+      <div class="endpoint-block">
+        <div class="endpoint-header">
+          <span class="badge badge-delete">DELETE</span>
+          <span class="endpoint-path">/api/clubs/{clubId}/events/{eventId}</span>
+          <span class="endpoint-summary">Excluir evento</span>
+          <span class="endpoint-toggle">▼</span>
+        </div>
+        <div class="endpoint-body">
+          <p><strong>Response 204</strong> — No Content</p>
+          <p><strong>Response 400</strong> — Evento não pertence ao clube informado</p>
+          <p><strong>Response 404</strong> — Evento não encontrado</p>
+        </div>
+      </div>
+
+      <!-- Summary table -->
+      <h2>📋 Resumo dos Endpoints</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Método</th><th>Endpoint</th><th>Handler</th><th>Response</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-get">GET</span></td><td><code>/api/users</code></td><td><code>findAll()</code></td><td>200 List</td></tr>
+            <tr><td><span class="badge badge-get">GET</span></td><td><code>/api/users/{id}</code></td><td><code>findById()</code></td><td>200 / 404</td></tr>
+            <tr><td><span class="badge badge-post">POST</span></td><td><code>/api/users</code></td><td><code>create(jwt)</code></td><td>201 / 409</td></tr>
+            <tr><td><span class="badge badge-put">PUT</span></td><td><code>/api/users/{id}</code></td><td><code>update()</code></td><td>200 / 404</td></tr>
+            <tr><td><span class="badge badge-delete">DELETE</span></td><td><code>/api/users/{id}</code></td><td><code>delete()</code></td><td>204 / 404</td></tr>
+            <tr><td><span class="badge badge-get">GET</span></td><td><code>/api/clubs</code></td><td><code>findAll()</code></td><td>200 List</td></tr>
+            <tr><td><span class="badge badge-get">GET</span></td><td><code>/api/clubs/{id}</code></td><td><code>findById()</code></td><td>200 / 404</td></tr>
+            <tr><td><span class="badge badge-post">POST</span></td><td><code>/api/clubs</code></td><td><code>create()</code></td><td>201</td></tr>
+            <tr><td><span class="badge badge-put">PUT</span></td><td><code>/api/clubs/{id}</code></td><td><code>update()</code></td><td>200 / 404</td></tr>
+            <tr><td><span class="badge badge-delete">DELETE</span></td><td><code>/api/clubs/{id}</code></td><td><code>delete()</code></td><td>204 / 404</td></tr>
+            <tr><td><span class="badge badge-get">GET</span></td><td><code>/api/clubs/{clubId}/members</code></td><td><code>listMembers()</code></td><td>200 List</td></tr>
+            <tr><td><span class="badge badge-post">POST</span></td><td><code>/api/clubs/{clubId}/members</code></td><td><code>addMember()</code></td><td>201 / 400 / 404</td></tr>
+            <tr><td><span class="badge badge-put">PUT</span></td><td><code>/api/clubs/{clubId}/members/{memberId}</code></td><td><code>updateRole()</code></td><td>200 / 400</td></tr>
+            <tr><td><span class="badge badge-delete">DELETE</span></td><td><code>/api/clubs/{clubId}/members/{memberId}</code></td><td><code>removeMember()</code></td><td>204 / 400</td></tr>
+            <tr><td><span class="badge badge-get">GET</span></td><td><code>/api/clubs/{clubId}/events</code></td><td><code>listEvents()</code></td><td>200 List</td></tr>
+            <tr><td><span class="badge badge-get">GET</span></td><td><code>/api/clubs/{clubId}/events/{eventId}</code></td><td><code>findById()</code></td><td>200 / 404</td></tr>
+            <tr><td><span class="badge badge-post">POST</span></td><td><code>/api/clubs/{clubId}/events</code></td><td><code>create()</code></td><td>201 / 400</td></tr>
+            <tr><td><span class="badge badge-put">PUT</span></td><td><code>/api/clubs/{clubId}/events/{eventId}</code></td><td><code>update()</code></td><td>200 / 400</td></tr>
+            <tr><td><span class="badge badge-delete">DELETE</span></td><td><code>/api/clubs/{clubId}/events/{eventId}</code></td><td><code>delete()</code></td><td>204 / 400 / 404</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+    <footer class="page-footer">
+      <span>Kinesis API — Documentação Técnica v0.0.1</span>
+      <span>Spring Boot 3.5.3 · Java 21 · PostgreSQL</span>
+    </footer>
+  </div>
+</div>
+<button id="back-to-top" title="Voltar ao topo">↑</button>
+<script src="../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelos — Kinesis API</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-theme">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">K</div>
+        <div class="sidebar-logo-text">
+          <span class="sidebar-logo-title">Kinesis API</span>
+          <span class="sidebar-logo-version">v0.0.1-SNAPSHOT</span>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Pesquisar...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Início</div>
+        <a href="../index.html" class="nav-item"><span class="nav-item-icon">🏠</span> Home</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Referência</div>
+        <a href="entities.html" class="nav-item"><span class="nav-item-icon">🗄️</span> Entidades</a>
+        <a href="dtos.html" class="nav-item"><span class="nav-item-icon">📦</span> DTOs</a>
+        <a href="controllers.html" class="nav-item"><span class="nav-item-icon">🎮</span> Controllers</a>
+        <a href="services.html" class="nav-item"><span class="nav-item-icon">⚙️</span> Services</a>
+        <a href="repositories.html" class="nav-item"><span class="nav-item-icon">🔍</span> Repositories</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Modelos & Fluxo</div>
+        <a href="models.html" class="nav-item active"><span class="nav-item-icon">📋</span> Modelos</a>
+        <a href="flow.html" class="nav-item"><span class="nav-item-icon">🔄</span> Fluxo</a>
+        <a href="exceptions.html" class="nav-item"><span class="nav-item-icon">⚠️</span> Exceções</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Infraestrutura</div>
+        <a href="config.html" class="nav-item"><span class="nav-item-icon">🔧</span> Configurações</a>
+        <a href="database.html" class="nav-item"><span class="nav-item-icon">🗃️</span> Banco de Dados</a>
+        <a href="diagrams.html" class="nav-item"><span class="nav-item-icon">📊</span> Diagramas</a>
+        <a href="faq.html" class="nav-item"><span class="nav-item-icon">❓</span> FAQ</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="../index.html">Kinesis API</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>Modelos</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <h1>📋 Modelos — Exemplos de Request e Response</h1>
+      <p>Esta seção contém exemplos concretos de payloads JSON para cada endpoint da API, úteis para testes e integração.</p>
+
+      <!-- USERS -->
+      <h2 id="users">👤 Users</h2>
+
+      <h3>POST /api/users — Criar usuário</h3>
+      <div class="tab-container">
+        <div class="tab-btns">
+          <button class="tab-btn active" data-tab="u-create-req">Request</button>
+          <button class="tab-btn" data-tab="u-create-res">Response 201</button>
+        </div>
+        <div class="tab-panel active" data-panel="u-create-req">
+          <pre><code class="language-json">{
+  "name": "João Silva",
+  "email": "joao.silva@email.com",
+  "phone": "98999990001",
+  "avatarUrl": "https://storage.example.com/avatars/joao.jpg",
+  "bio": "Atleta de futebol há 10 anos",
+  "birthDate": "1995-05-20",
+  "systemRole": "ATHLETE"
+}</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="u-create-res">
+          <pre><code class="language-json">{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "name": "João Silva",
+  "email": "joao.silva@email.com",
+  "phone": "98999990001",
+  "avatarUrl": "https://storage.example.com/avatars/joao.jpg",
+  "bio": "Atleta de futebol há 10 anos",
+  "birthDate": "1995-05-20",
+  "systemRole": "ATHLETE"
+}</code></pre>
+        </div>
+      </div>
+
+      <h3>PUT /api/users/{id} — Atualizar usuário (parcial)</h3>
+      <div class="tab-container">
+        <div class="tab-btns">
+          <button class="tab-btn active" data-tab="u-update-req">Request</button>
+          <button class="tab-btn" data-tab="u-update-res">Response 200</button>
+        </div>
+        <div class="tab-panel active" data-panel="u-update-req">
+          <pre><code class="language-json">{
+  "phone": "98888880000",
+  "bio": "Atleta e treinador certificado"
+}</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="u-update-res">
+          <pre><code class="language-json">{
+  "id": "550e8400-e29b-41d4-a716-446655440000",
+  "name": "João Silva",
+  "email": "joao.silva@email.com",
+  "phone": "98888880000",
+  "avatarUrl": "https://storage.example.com/avatars/joao.jpg",
+  "bio": "Atleta e treinador certificado",
+  "birthDate": "1995-05-20",
+  "systemRole": "ATHLETE"
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- CLUBS -->
+      <h2 id="clubs">🏛️ Clubs</h2>
+
+      <h3>POST /api/clubs — Criar clube</h3>
+      <div class="tab-container">
+        <div class="tab-btns">
+          <button class="tab-btn active" data-tab="c-create-req">Request</button>
+          <button class="tab-btn" data-tab="c-create-res">Response 201</button>
+        </div>
+        <div class="tab-panel active" data-panel="c-create-req">
+          <pre><code class="language-json">{
+  "name": "Atlético Maranhense",
+  "description": "Clube de futebol fundado em 2015",
+  "logoUrl": "https://storage.example.com/logos/atletico.png",
+  "sport": "Futebol"
+}</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="c-create-res">
+          <pre><code class="language-json">{
+  "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "name": "Atlético Maranhense",
+  "description": "Clube de futebol fundado em 2015",
+  "logoUrl": "https://storage.example.com/logos/atletico.png",
+  "sport": "Futebol",
+  "inviteCode": "ATL3XZ",
+  "active": true
+}</code></pre>
+        </div>
+      </div>
+
+      <h3>PUT /api/clubs/{id} — Atualizar clube</h3>
+      <div class="tab-container">
+        <div class="tab-btns">
+          <button class="tab-btn active" data-tab="c-update-req">Request</button>
+          <button class="tab-btn" data-tab="c-update-res">Response 200</button>
+        </div>
+        <div class="tab-panel active" data-panel="c-update-req">
+          <pre><code class="language-json">{
+  "description": "Clube de futebol e futsal",
+  "active": true
+}</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="c-update-res">
+          <pre><code class="language-json">{
+  "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "name": "Atlético Maranhense",
+  "description": "Clube de futebol e futsal",
+  "logoUrl": "https://storage.example.com/logos/atletico.png",
+  "sport": "Futebol",
+  "inviteCode": "ATL3XZ",
+  "active": true
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- CLUB MEMBERS -->
+      <h2 id="members">👥 Club Members</h2>
+
+      <h3>POST /api/clubs/{clubId}/members — Adicionar membro</h3>
+      <div class="tab-container">
+        <div class="tab-btns">
+          <button class="tab-btn active" data-tab="m-add-req">Request</button>
+          <button class="tab-btn" data-tab="m-add-res">Response 201</button>
+        </div>
+        <div class="tab-panel active" data-panel="m-add-req">
+          <pre><code class="language-json">{
+  "userId": "550e8400-e29b-41d4-a716-446655440000",
+  "role": "ATHLETE"
+}</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="m-add-res">
+          <pre><code class="language-json">{
+  "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "clubId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "userId": "550e8400-e29b-41d4-a716-446655440000",
+  "userName": "João Silva",
+  "role": "ATHLETE",
+  "joinedAt": "2025-08-01T10:30:00",
+  "active": true
+}</code></pre>
+        </div>
+      </div>
+
+      <h3>PUT /api/clubs/{clubId}/members/{memberId} — Atualizar role</h3>
+      <div class="tab-container">
+        <div class="tab-btns">
+          <button class="tab-btn active" data-tab="m-update-req">Request</button>
+          <button class="tab-btn" data-tab="m-update-res">Response 200</button>
+        </div>
+        <div class="tab-panel active" data-panel="m-update-req">
+          <pre><code class="language-json">{ "role": "TRAINER" }</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="m-update-res">
+          <pre><code class="language-json">{
+  "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "clubId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "userId": "550e8400-e29b-41d4-a716-446655440000",
+  "userName": "João Silva",
+  "role": "TRAINER",
+  "joinedAt": "2025-08-01T10:30:00",
+  "active": true
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- EVENTS -->
+      <h2 id="events">📅 Events</h2>
+
+      <h3>POST /api/clubs/{clubId}/events — Criar evento</h3>
+      <div class="tab-container">
+        <div class="tab-btns">
+          <button class="tab-btn active" data-tab="e-create-req">Request</button>
+          <button class="tab-btn" data-tab="e-create-res">Response 201</button>
+        </div>
+        <div class="tab-panel active" data-panel="e-create-req">
+          <pre><code class="language-json">{
+  "createdBy": "550e8400-e29b-41d4-a716-446655440000",
+  "title": "Treino Semanal",
+  "description": "Treino de preparação física",
+  "startsAt": "2025-08-05T09:00:00",
+  "endsAt": "2025-08-05T11:00:00",
+  "location": "Quadra Central, Rua das Flores 123",
+  "category": "TRAINING",
+  "allMembers": true
+}</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="e-create-res">
+          <pre><code class="language-json">{
+  "id": "f1e2d3c4-b5a6-7890-1234-567890abcdef",
+  "clubId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "createdById": "550e8400-e29b-41d4-a716-446655440000",
+  "createdByName": "João Silva",
+  "title": "Treino Semanal",
+  "description": "Treino de preparação física",
+  "startsAt": "2025-08-05T09:00:00",
+  "endsAt": "2025-08-05T11:00:00",
+  "location": "Quadra Central, Rua das Flores 123",
+  "category": "TRAINING",
+  "status": null,
+  "allMembers": true
+}</code></pre>
+        </div>
+      </div>
+
+      <h3>PUT /api/clubs/{clubId}/events/{eventId} — Cancelar evento</h3>
+      <div class="tab-container">
+        <div class="tab-btns">
+          <button class="tab-btn active" data-tab="e-cancel-req">Request</button>
+          <button class="tab-btn" data-tab="e-cancel-res">Response 200</button>
+        </div>
+        <div class="tab-panel active" data-panel="e-cancel-req">
+          <pre><code class="language-json">{ "status": "CANCELLED" }</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="e-cancel-res">
+          <pre><code class="language-json">{
+  "id": "f1e2d3c4-b5a6-7890-1234-567890abcdef",
+  "clubId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+  "createdById": "550e8400-e29b-41d4-a716-446655440000",
+  "createdByName": "João Silva",
+  "title": "Treino Semanal",
+  "description": "Treino de preparação física",
+  "startsAt": "2025-08-05T09:00:00",
+  "endsAt": "2025-08-05T11:00:00",
+  "location": "Quadra Central, Rua das Flores 123",
+  "category": "TRAINING",
+  "status": "CANCELLED",
+  "allMembers": true
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- ERROR MODELS -->
+      <h2 id="errors">❌ Modelos de Erro</h2>
+
+      <h3>400 — Validação de campos</h3>
+      <pre><code class="language-json">{
+  "timestamp": "2025-08-01T10:30:00",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Validation failed",
+  "fieldErrors": {
+    "name": "must not be blank",
+    "email": "must be a well-formed email address"
+  }
+}</code></pre>
+
+      <h3>404 — Recurso não encontrado</h3>
+      <pre><code class="language-json">{
+  "timestamp": "2025-08-01T10:30:00",
+  "status": 404,
+  "error": "Not Found",
+  "message": "Clube não encontrado",
+  "fieldErrors": null
+}</code></pre>
+
+      <h3>401 — JWT ausente ou inválido (Spring Security)</h3>
+      <pre><code class="language-json">{
+  "error": "unauthorized",
+  "error_description": "Full authentication is required to access this resource"
+}</code></pre>
+
+    </main>
+    <footer class="page-footer">
+      <span>Kinesis API — Documentação Técnica v0.0.1</span>
+      <span>Spring Boot 3.5.3 · Java 21 · PostgreSQL</span>
+    </footer>
+  </div>
+</div>
+<button id="back-to-top" title="Voltar ao topo">↑</button>
+<script src="../js/main.js"></script>
+</body>
+</html>

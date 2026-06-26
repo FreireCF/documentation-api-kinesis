@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exceções — Kinesis API</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-theme">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">K</div>
+        <div class="sidebar-logo-text">
+          <span class="sidebar-logo-title">Kinesis API</span>
+          <span class="sidebar-logo-version">v0.0.1-SNAPSHOT</span>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Pesquisar...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Início</div>
+        <a href="../index.html" class="nav-item"><span class="nav-item-icon">🏠</span> Home</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Referência</div>
+        <a href="entities.html" class="nav-item"><span class="nav-item-icon">🗄️</span> Entidades</a>
+        <a href="dtos.html" class="nav-item"><span class="nav-item-icon">📦</span> DTOs</a>
+        <a href="controllers.html" class="nav-item"><span class="nav-item-icon">🎮</span> Controllers</a>
+        <a href="services.html" class="nav-item"><span class="nav-item-icon">⚙️</span> Services</a>
+        <a href="repositories.html" class="nav-item"><span class="nav-item-icon">🔍</span> Repositories</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Segurança</div>
+        <a href="security.html" class="nav-item"><span class="nav-item-icon">🔐</span> Segurança</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Modelos & Fluxo</div>
+        <a href="models.html" class="nav-item"><span class="nav-item-icon">📋</span> Modelos</a>
+        <a href="flow.html" class="nav-item"><span class="nav-item-icon">🔄</span> Fluxo</a>
+        <a href="exceptions.html" class="nav-item active"><span class="nav-item-icon">⚠️</span> Exceções</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Infraestrutura</div>
+        <a href="config.html" class="nav-item"><span class="nav-item-icon">🔧</span> Configurações</a>
+        <a href="database.html" class="nav-item"><span class="nav-item-icon">🗃️</span> Banco de Dados</a>
+        <a href="diagrams.html" class="nav-item"><span class="nav-item-icon">📊</span> Diagramas</a>
+        <a href="faq.html" class="nav-item"><span class="nav-item-icon">❓</span> FAQ</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="../index.html">Kinesis API</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>Exceções</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <h1>⚠️ Tratamento de Exceções</h1>
+      <p>A Kinesis API utiliza um handler global de exceções (<code>@RestControllerAdvice</code>) para interceptar erros e retorná-los em formato padronizado. Todas as respostas de erro seguem a estrutura <code>ApiError</code>.</p>
+
+      <!-- ApiError -->
+      <h2 id="api-error">📋 ApiError — Estrutura de Resposta de Erro</h2>
+      <div class="card">
+        <div class="card-title">📁 <code>common/exception/ApiError.java</code></div>
+        <pre><code class="language-java">public record ApiError(
+    LocalDateTime timestamp,
+    int status,
+    String error,
+    String message,
+    Map&lt;String, String&gt; fieldErrors
+) {}</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Campo</th><th>Tipo</th><th>Descrição</th></tr></thead>
+          <tbody>
+            <tr><td><code>timestamp</code></td><td><code>LocalDateTime</code></td><td>Data e hora do erro (UTC)</td></tr>
+            <tr><td><code>status</code></td><td><code>int</code></td><td>Código HTTP (ex: 404, 400, 409, 500)</td></tr>
+            <tr><td><code>error</code></td><td><code>String</code></td><td>Descrição do status HTTP (ex: "Not Found")</td></tr>
+            <tr><td><code>message</code></td><td><code>String</code></td><td>Mensagem descritiva do erro</td></tr>
+            <tr><td><code>fieldErrors</code></td><td><code>Map&lt;String, String&gt;</code></td><td>Erros de validação por campo (somente em 400 de validação)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>Exemplos de resposta:</p>
+      <div class="tab-container">
+        <div class="tab-btns">
+          <button class="tab-btn active" data-tab="not-found">404 Not Found</button>
+          <button class="tab-btn" data-tab="business">400 Business</button>
+          <button class="tab-btn" data-tab="validation">400 Validation</button>
+          <button class="tab-btn" data-tab="conflict">409 Conflict</button>
+          <button class="tab-btn" data-tab="server">500 Server</button>
+        </div>
+        <div class="tab-panel active" data-panel="not-found">
+          <pre><code class="language-json">{
+  "timestamp": "2025-08-01T10:30:00",
+  "status": 404,
+  "error": "Not Found",
+  "message": "Usuário não encontrado",
+  "fieldErrors": null
+}</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="business">
+          <pre><code class="language-json">{
+  "timestamp": "2025-08-01T10:30:00",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Usuário já é membro deste clube",
+  "fieldErrors": null
+}</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="validation">
+          <pre><code class="language-json">{
+  "timestamp": "2025-08-01T10:30:00",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Validation failed",
+  "fieldErrors": {
+    "name": "must not be blank",
+    "email": "must be a well-formed email address"
+  }
+}</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="conflict">
+          <pre><code class="language-json">{
+  "timestamp": "2025-08-01T10:30:00",
+  "status": 409,
+  "error": "Conflict",
+  "message": "Conflito de dados: registro duplicado",
+  "fieldErrors": null
+}</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="server">
+          <pre><code class="language-json">{
+  "timestamp": "2025-08-01T10:30:00",
+  "status": 500,
+  "error": "Internal Server Error",
+  "message": "Erro interno inesperado",
+  "fieldErrors": null
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- Exception Classes -->
+      <h2 id="exception-classes">🏗️ Classes de Exceção</h2>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">NotFoundException</div>
+          <pre><code class="language-java">public class NotFoundException extends RuntimeException {
+    public NotFoundException(String message) {
+        super(message);
+    }
+}
+// → HTTP 404 Not Found</code></pre>
+          <p>Lançada quando uma entidade não é encontrada por ID ou outro critério.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">BusinessException</div>
+          <pre><code class="language-java">public class BusinessException extends RuntimeException {
+    public BusinessException(String message) {
+        super(message);
+    }
+}
+// → HTTP 400 Bad Request</code></pre>
+          <p>Lançada para violações de regra de negócio (duplicidade, inconsistência lógica).</p>
+        </div>
+      </div>
+
+      <!-- GlobalExceptionHandler -->
+      <h2 id="global-handler">🛡️ GlobalExceptionHandler</h2>
+      <div class="card">
+        <div class="card-title">📁 <code>common/exception/GlobalExceptionHandler.java</code></div>
+        <pre><code class="language-java">@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity&lt;ApiError&gt; handleNotFound(NotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+            .body(new ApiError(
+                LocalDateTime.now(), 404, "Not Found", ex.getMessage(), null
+            ));
+    }
+
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity&lt;ApiError&gt; handleBusiness(BusinessException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(new ApiError(
+                LocalDateTime.now(), 400, "Bad Request", ex.getMessage(), null
+            ));
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity&lt;ApiError&gt; handleDataIntegrity(DataIntegrityViolationException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(new ApiError(
+                LocalDateTime.now(), 409, "Conflict",
+                "Conflito de dados: " + ex.getMostSpecificCause().getMessage(), null
+            ));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity&lt;ApiError&gt; handleValidation(MethodArgumentNotValidException ex) {
+        Map&lt;String, String&gt; fieldErrors = ex.getBindingResult()
+            .getFieldErrors().stream()
+            .collect(Collectors.toMap(
+                FieldError::getField,
+                fe -> fe.getDefaultMessage() != null ? fe.getDefaultMessage() : "invalid"
+            ));
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+            .body(new ApiError(
+                LocalDateTime.now(), 400, "Bad Request", "Validation failed", fieldErrors
+            ));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity&lt;ApiError&gt; handleGeneral(Exception ex) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+            .body(new ApiError(
+                LocalDateTime.now(), 500, "Internal Server Error",
+                "Erro interno inesperado", null
+            ));
+    }
+}</code></pre>
+      </div>
+
+      <!-- Mapeamento HTTP -->
+      <h2 id="validations">✅ Validações por Endpoint</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>HTTP Status</th><th>Causa</th><th>Exceção</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge" style="background:#28a745;color:#fff">200</span></td><td>Operação bem-sucedida</td><td>—</td></tr>
+            <tr><td><span class="badge" style="background:#17a2b8;color:#fff">201</span></td><td>Recurso criado</td><td>—</td></tr>
+            <tr><td><span class="badge" style="background:#6c757d;color:#fff">204</span></td><td>Recurso deletado (sem conteúdo)</td><td>—</td></tr>
+            <tr><td><span class="badge badge-delete">400</span></td><td>Dados inválidos / regra de negócio violada</td><td><code>BusinessException</code>, <code>MethodArgumentNotValidException</code></td></tr>
+            <tr><td><span class="badge" style="background:#dc3545;color:#fff">401</span></td><td>JWT ausente ou inválido</td><td>Spring Security (automático)</td></tr>
+            <tr><td><span class="badge" style="background:#dc3545;color:#fff">403</span></td><td>JWT válido mas sem permissão</td><td>Spring Security (automático)</td></tr>
+            <tr><td><span class="badge badge-put">404</span></td><td>Recurso não encontrado</td><td><code>NotFoundException</code></td></tr>
+            <tr><td><span class="badge" style="background:#fd7e14;color:#fff">409</span></td><td>Conflito de dados únicos (ex: email duplicado no DB)</td><td><code>DataIntegrityViolationException</code></td></tr>
+            <tr><td><span class="badge" style="background:#dc3545;color:#fff">500</span></td><td>Erro inesperado no servidor</td><td><code>Exception</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">ℹ️ Dupla proteção para duplicidade</div>
+        Para campos únicos (como email e supabaseUid), a API verifica explicitamente via Service antes de salvar (<code>BusinessException</code> → 400). Se a verificação falhar e o banco rejeitar por constraint, o <code>DataIntegrityViolationException</code> é capturado pelo handler global e retorna 409.
+      </div>
+
+    </main>
+    <footer class="page-footer">
+      <span>Kinesis API — Documentação Técnica v0.0.1</span>
+      <span>Spring Boot 3.5.3 · Java 21 · PostgreSQL</span>
+    </footer>
+  </div>
+</div>
+<button id="back-to-top" title="Voltar ao topo">↑</button>
+<script src="../js/main.js"></script>
+</body>
+</html>

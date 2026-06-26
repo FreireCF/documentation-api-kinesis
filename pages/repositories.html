@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Repositories — Kinesis API</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-theme">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">K</div>
+        <div class="sidebar-logo-text">
+          <span class="sidebar-logo-title">Kinesis API</span>
+          <span class="sidebar-logo-version">v0.0.1-SNAPSHOT</span>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Pesquisar...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Início</div>
+        <a href="../index.html" class="nav-item"><span class="nav-item-icon">🏠</span> Home</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Referência</div>
+        <a href="entities.html" class="nav-item"><span class="nav-item-icon">🗄️</span> Entidades</a>
+        <a href="dtos.html" class="nav-item"><span class="nav-item-icon">📦</span> DTOs</a>
+        <a href="controllers.html" class="nav-item"><span class="nav-item-icon">🎮</span> Controllers</a>
+        <a href="services.html" class="nav-item"><span class="nav-item-icon">⚙️</span> Services</a>
+        <a href="repositories.html" class="nav-item active"><span class="nav-item-icon">🔍</span> Repositories</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Segurança</div>
+        <a href="security.html" class="nav-item"><span class="nav-item-icon">🔐</span> Segurança</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Modelos & Fluxo</div>
+        <a href="models.html" class="nav-item"><span class="nav-item-icon">📋</span> Modelos</a>
+        <a href="flow.html" class="nav-item"><span class="nav-item-icon">🔄</span> Fluxo</a>
+        <a href="exceptions.html" class="nav-item"><span class="nav-item-icon">⚠️</span> Exceções</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Infraestrutura</div>
+        <a href="config.html" class="nav-item"><span class="nav-item-icon">🔧</span> Configurações</a>
+        <a href="database.html" class="nav-item"><span class="nav-item-icon">🗃️</span> Banco de Dados</a>
+        <a href="diagrams.html" class="nav-item"><span class="nav-item-icon">📊</span> Diagramas</a>
+        <a href="faq.html" class="nav-item"><span class="nav-item-icon">❓</span> FAQ</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="../index.html">Kinesis API</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>Repositories</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <h1>🔍 Repositories</h1>
+      <p>Os repositories são interfaces Spring Data JPA que fornecem acesso ao banco de dados. Todos estendem <code>JpaRepository&lt;Entity, UUID&gt;</code>, herdando operações CRUD padrão. Os métodos de consulta personalizada utilizam <strong>Query Methods</strong> — derivação automática de queries pelo nome do método.</p>
+
+      <div class="callout callout-info">
+        <div class="callout-title">ℹ️ Query Methods</div>
+        O Spring Data JPA deriva automaticamente as queries JPQL a partir dos nomes dos métodos. Ex: <code>findByEmail(String email)</code> → <code>SELECT u FROM User u WHERE u.email = :email</code>
+      </div>
+
+      <!-- UserRepository -->
+      <h2 id="user-repository">👤 UserRepository</h2>
+      <div class="card">
+        <div class="card-title">📁 <code>user/repository/UserRepository.java</code></div>
+        <pre><code class="language-java">public interface UserRepository extends JpaRepository&lt;User, UUID&gt; {
+    Optional&lt;User&gt; findByEmail(String email);
+    Optional&lt;User&gt; findBySupabaseUid(String supabaseUid);
+    boolean existsByEmail(String email);
+}</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Método</th><th>Retorno</th><th>Descrição</th><th>Usado por</th></tr></thead>
+          <tbody>
+            <tr><td><code>findAll()</code></td><td><code>List&lt;User&gt;</code></td><td>Lista todos os usuários</td><td>UserService.findAll()</td></tr>
+            <tr><td><code>findById(UUID)</code></td><td><code>Optional&lt;User&gt;</code></td><td>Busca por ID</td><td>UserService.findById(), update(), delete()</td></tr>
+            <tr><td><code>findByEmail(String)</code></td><td><code>Optional&lt;User&gt;</code></td><td>Busca usuário pelo email</td><td>Não usado diretamente (disponível)</td></tr>
+            <tr><td><code>findBySupabaseUid(String)</code></td><td><code>Optional&lt;User&gt;</code></td><td>Busca pelo UID do Supabase</td><td>UserService.create() — verifica duplicidade</td></tr>
+            <tr><td><code>existsByEmail(String)</code></td><td><code>boolean</code></td><td>Verifica se email já existe</td><td>UserService.create() — verifica duplicidade</td></tr>
+            <tr><td><code>save(User)</code></td><td><code>User</code></td><td>Cria ou atualiza usuário</td><td>UserService.create(), update()</td></tr>
+            <tr><td><code>deleteById(UUID)</code></td><td><code>void</code></td><td>Remove usuário por ID</td><td>UserService.delete()</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ClubRepository -->
+      <h2 id="club-repository">🏛️ ClubRepository</h2>
+      <div class="card">
+        <div class="card-title">📁 <code>club/repository/ClubRepository.java</code></div>
+        <pre><code class="language-java">public interface ClubRepository extends JpaRepository&lt;Club, UUID&gt; {
+    Optional&lt;Club&gt; findByInviteCode(String inviteCode);
+    boolean existsByInviteCode(String inviteCode);
+}</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Método</th><th>Retorno</th><th>Descrição</th><th>Usado por</th></tr></thead>
+          <tbody>
+            <tr><td><code>findAll()</code></td><td><code>List&lt;Club&gt;</code></td><td>Lista todos os clubes</td><td>ClubService.findAll()</td></tr>
+            <tr><td><code>findById(UUID)</code></td><td><code>Optional&lt;Club&gt;</code></td><td>Busca clube por ID</td><td>ClubService, ClubMemberService, EventService</td></tr>
+            <tr><td><code>findByInviteCode(String)</code></td><td><code>Optional&lt;Club&gt;</code></td><td>Busca pelo código de convite</td><td>Disponível para uso futuro</td></tr>
+            <tr><td><code>existsByInviteCode(String)</code></td><td><code>boolean</code></td><td>Verifica unicidade do inviteCode</td><td>ClubService.generateInviteCode()</td></tr>
+            <tr><td><code>save(Club)</code></td><td><code>Club</code></td><td>Cria ou atualiza clube</td><td>ClubService</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ClubMemberRepository -->
+      <h2 id="clubmember-repository">👥 ClubMemberRepository</h2>
+      <div class="card">
+        <div class="card-title">📁 <code>clubmember/repository/ClubMemberRepository.java</code></div>
+        <pre><code class="language-java">public interface ClubMemberRepository extends JpaRepository&lt;ClubMember, UUID&gt; {
+    List&lt;ClubMember&gt; findByClubId(UUID clubId);
+    Optional&lt;ClubMember&gt; findByClubIdAndUserId(UUID clubId, UUID userId);
+    boolean existsByClubIdAndUserId(UUID clubId, UUID userId);
+}</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Método</th><th>Retorno</th><th>Descrição</th><th>Usado por</th></tr></thead>
+          <tbody>
+            <tr><td><code>findByClubId(UUID)</code></td><td><code>List&lt;ClubMember&gt;</code></td><td>Lista membros de um clube</td><td>ClubMemberService.listByClub()</td></tr>
+            <tr><td><code>findByClubIdAndUserId(UUID, UUID)</code></td><td><code>Optional&lt;ClubMember&gt;</code></td><td>Busca membro específico no clube</td><td>Disponível</td></tr>
+            <tr><td><code>existsByClubIdAndUserId(UUID, UUID)</code></td><td><code>boolean</code></td><td>Verifica se usuário já é membro</td><td>ClubMemberService.addMember()</td></tr>
+            <tr><td><code>findById(UUID)</code></td><td><code>Optional&lt;ClubMember&gt;</code></td><td>Busca membro por ID</td><td>ClubMemberService.updateRole(), removeMember()</td></tr>
+            <tr><td><code>save(ClubMember)</code></td><td><code>ClubMember</code></td><td>Cria ou atualiza membro</td><td>ClubMemberService</td></tr>
+            <tr><td><code>delete(ClubMember)</code></td><td><code>void</code></td><td>Remove membro</td><td>ClubMemberService.removeMember()</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- EventRepository -->
+      <h2 id="event-repository">📅 EventRepository</h2>
+      <div class="card">
+        <div class="card-title">📁 <code>event/repository/EventRepository.java</code></div>
+        <pre><code class="language-java">public interface EventRepository extends JpaRepository&lt;Event, UUID&gt; {
+    List&lt;Event&gt; findByClubId(UUID clubId);
+    List&lt;Event&gt; findByClubIdAndStartsAtBetween(
+        UUID clubId,
+        LocalDateTime start,
+        LocalDateTime end
+    );
+}</code></pre>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Método</th><th>Retorno</th><th>Descrição</th><th>Usado por</th></tr></thead>
+          <tbody>
+            <tr><td><code>findByClubId(UUID)</code></td><td><code>List&lt;Event&gt;</code></td><td>Lista eventos de um clube</td><td>EventService.listByClub()</td></tr>
+            <tr>
+              <td><code>findByClubIdAndStartsAtBetween(UUID, LocalDateTime, LocalDateTime)</code></td>
+              <td><code>List&lt;Event&gt;</code></td>
+              <td>Eventos de um clube em um intervalo de datas — disponível para consulta por período</td>
+              <td>Disponível para uso futuro</td>
+            </tr>
+            <tr><td><code>findById(UUID)</code></td><td><code>Optional&lt;Event&gt;</code></td><td>Busca evento por ID</td><td>EventService.findById(), update(), delete()</td></tr>
+            <tr><td><code>save(Event)</code></td><td><code>Event</code></td><td>Cria ou atualiza evento</td><td>EventService</td></tr>
+            <tr><td><code>deleteById(UUID)</code></td><td><code>void</code></td><td>Remove evento</td><td>EventService.delete()</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- JpaRepository herdado -->
+      <h2>📦 Métodos Herdados de JpaRepository</h2>
+      <p>Todos os repositories herdam os seguintes métodos da interface <code>JpaRepository&lt;T, ID&gt;</code>:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Método</th><th>Descrição</th></tr></thead>
+          <tbody>
+            <tr><td><code>findAll()</code></td><td>Retorna todos os registros</td></tr>
+            <tr><td><code>findAll(Sort)</code></td><td>Todos os registros com ordenação</td></tr>
+            <tr><td><code>findAll(Pageable)</code></td><td>Paginação (não utilizado atualmente)</td></tr>
+            <tr><td><code>findById(ID)</code></td><td>Busca por chave primária</td></tr>
+            <tr><td><code>existsById(ID)</code></td><td>Verifica existência por ID</td></tr>
+            <tr><td><code>save(T)</code></td><td>Persiste ou atualiza entidade</td></tr>
+            <tr><td><code>saveAll(Iterable&lt;T&gt;)</code></td><td>Persiste múltiplas entidades</td></tr>
+            <tr><td><code>deleteById(ID)</code></td><td>Remove por ID</td></tr>
+            <tr><td><code>delete(T)</code></td><td>Remove entidade específica</td></tr>
+            <tr><td><code>count()</code></td><td>Conta total de registros</td></tr>
+            <tr><td><code>flush()</code></td><td>Força sincronização com o banco</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+    <footer class="page-footer">
+      <span>Kinesis API — Documentação Técnica v0.0.1</span>
+      <span>Spring Boot 3.5.3 · Java 21 · PostgreSQL</span>
+    </footer>
+  </div>
+</div>
+<button id="back-to-top" title="Voltar ao topo">↑</button>
+<script src="../js/main.js"></script>
+</body>
+</html>

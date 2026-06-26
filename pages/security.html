@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Segurança — Kinesis API</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-theme">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">K</div>
+        <div class="sidebar-logo-text">
+          <span class="sidebar-logo-title">Kinesis API</span>
+          <span class="sidebar-logo-version">v0.0.1-SNAPSHOT</span>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Pesquisar...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Início</div>
+        <a href="../index.html" class="nav-item"><span class="nav-item-icon">🏠</span> Home</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Referência</div>
+        <a href="entities.html" class="nav-item"><span class="nav-item-icon">🗄️</span> Entidades</a>
+        <a href="dtos.html" class="nav-item"><span class="nav-item-icon">📦</span> DTOs</a>
+        <a href="controllers.html" class="nav-item"><span class="nav-item-icon">🎮</span> Controllers</a>
+        <a href="services.html" class="nav-item"><span class="nav-item-icon">⚙️</span> Services</a>
+        <a href="repositories.html" class="nav-item"><span class="nav-item-icon">🔍</span> Repositories</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Segurança</div>
+        <a href="security.html" class="nav-item active"><span class="nav-item-icon">🔐</span> Segurança</a>
+        <a href="#jwt" class="nav-item"><span class="nav-item-icon">🎫</span> Autenticação JWT</a>
+        <a href="#cors" class="nav-item"><span class="nav-item-icon">🌐</span> CORS</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Modelos & Fluxo</div>
+        <a href="models.html" class="nav-item"><span class="nav-item-icon">📋</span> Modelos</a>
+        <a href="flow.html" class="nav-item"><span class="nav-item-icon">🔄</span> Fluxo</a>
+        <a href="exceptions.html" class="nav-item"><span class="nav-item-icon">⚠️</span> Exceções</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Infraestrutura</div>
+        <a href="config.html" class="nav-item"><span class="nav-item-icon">🔧</span> Configurações</a>
+        <a href="database.html" class="nav-item"><span class="nav-item-icon">🗃️</span> Banco de Dados</a>
+        <a href="diagrams.html" class="nav-item"><span class="nav-item-icon">📊</span> Diagramas</a>
+        <a href="faq.html" class="nav-item"><span class="nav-item-icon">❓</span> FAQ</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="../index.html">Kinesis API</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>Segurança</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <h1>🔐 Segurança</h1>
+      <p>A segurança da Kinesis API é gerenciada pelo <strong>Spring Security 6</strong> configurado como <strong>OAuth2 Resource Server</strong>. A autenticação é delegada ao <strong>Supabase Auth</strong>, que emite os tokens JWT. A API apenas valida esses tokens — não realiza login nem emissão de tokens.</p>
+
+      <!-- JWT Section -->
+      <h2 id="jwt">🎫 Autenticação JWT com Supabase</h2>
+      <p>O fluxo de autenticação funciona da seguinte forma:</p>
+
+      <div class="diagram-container">
+        <div class="mermaid">
+sequenceDiagram
+    participant Client as Cliente (App)
+    participant Supabase as Supabase Auth
+    participant API as Kinesis API
+    participant JWKS as JWKS Endpoint
+
+    Client->>Supabase: POST /auth/v1/token (email+senha ou OAuth)
+    Supabase-->>Client: JWT (ES256, sub=supabaseUid)
+
+    Client->>API: Request + Authorization: Bearer JWT
+    API->>JWKS: GET /.well-known/jwks.json (cache)
+    JWKS-->>API: Chave pública ES256
+    API->>API: Valida assinatura + expiração
+    API-->>Client: 401 se inválido / 200 se válido
+        </div>
+        <div class="diagram-title">Figura — Fluxo de autenticação JWT via Supabase</div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Algoritmo de Assinatura</div>
+          <ul>
+            <li><strong>Algoritmo:</strong> ES256 (ECDSA P-256)</li>
+            <li><strong>Tipo:</strong> Assimétrico</li>
+            <li><strong>Chave Pública:</strong> obtida via JWKS URI</li>
+            <li><strong>Emissor:</strong> Supabase Auth</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Claims do JWT</div>
+          <ul>
+            <li><code>sub</code> — UUID do usuário no Supabase (supabaseUid)</li>
+            <li><code>email</code> — Email do usuário</li>
+            <li><code>role</code> — Role no Supabase (authenticated)</li>
+            <li><code>aud</code> — Audience (authenticated)</li>
+            <li><code>exp</code> — Expiração (1 hora por padrão)</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- SecurityConfig -->
+      <h2 id="security-config">⚙️ SecurityConfig</h2>
+      <div class="card">
+        <div class="card-title">📁 <code>security/SecurityConfig.java</code></div>
+        <pre><code class="language-java">@Configuration
+@EnableWebSecurity
+public class SecurityConfig {
+
+    @Value("${supabase.jwks-uri}")
+    private String jwksUri;
+
+    @Bean
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+        http
+            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+            .csrf(AbstractHttpConfigurer::disable)
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+            )
+            .authorizeHttpRequests(auth ->
+                auth.anyRequest().authenticated()
+            )
+            .oauth2ResourceServer(oauth2 ->
+                oauth2.jwt(jwt -> jwt.decoder(jwtDecoder()))
+            );
+        return http.build();
+    }
+
+    @Bean
+    public JwtDecoder jwtDecoder() {
+        return NimbusJwtDecoder
+            .withJwkSetUri(jwksUri)
+            .jwsAlgorithm(SignatureAlgorithm.ES256)
+            .build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+        config.setAllowedOriginPatterns(List.of("*"));
+        config.setAllowedMethods(List.of("*"));
+        config.setAllowedHeaders(List.of("*"));
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
+    }
+}</code></pre>
+      </div>
+
+      <!-- CORS -->
+      <h2 id="cors">🌐 CORS</h2>
+      <p>A configuração CORS permite requisições de qualquer origem, com todos os métodos e cabeçalhos. Essa configuração é adequada para desenvolvimento e para aplicativos móveis/híbridos que consomem a API.</p>
+
+      <div class="callout callout-warning">
+        <div class="callout-title">⚠️ CORS em Produção</div>
+        A configuração atual com <code>allowedOriginPatterns("*")</code> permite qualquer origem. Para produção com maior rigor, considere restringir às origens dos clientes conhecidos.
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Configuração</th><th>Valor</th></tr></thead>
+          <tbody>
+            <tr><td>Origins permitidas</td><td><code>*</code> (todas)</td></tr>
+            <tr><td>Métodos permitidos</td><td><code>*</code> (GET, POST, PUT, DELETE, PATCH, OPTIONS)</td></tr>
+            <tr><td>Headers permitidos</td><td><code>*</code> (incluindo Authorization)</td></tr>
+            <tr><td>CSRF</td><td>Desabilitado (API stateless)</td></tr>
+            <tr><td>Sessão</td><td>STATELESS (sem estado de sessão)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Como usar JWT -->
+      <h2 id="how-to-use">📋 Como Usar o JWT</h2>
+      <p>Para fazer requisições autenticadas, inclua o token JWT no header de autorização:</p>
+      <pre><code class="language-http">GET /api/users HTTP/1.1
+Host: sua-api.railway.app
+Authorization: Bearer eyJhbGciOiJFUzI1NiIsInR5cCI6IkpXVCJ9...
+Content-Type: application/json</code></pre>
+
+      <p>Para obter o token via Supabase JS SDK:</p>
+      <pre><code class="language-javascript">import { createClient } from '@supabase/supabase-js'
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+
+// Login
+const { data, error } = await supabase.auth.signInWithPassword({
+  email: 'usuario@email.com',
+  password: 'senha123'
+})
+
+// Token disponível em:
+const token = data.session.access_token
+// Usar como: Authorization: Bearer ${token}</code></pre>
+
+      <!-- Observações técnicas -->
+      <h2 id="observations">⚠️ Observações Técnicas</h2>
+
+      <div class="callout callout-warning">
+        <div class="callout-title">⚠️ JwtAuthenticationFilter e JwtService — Arquivos Vazios</div>
+        Os arquivos <code>security/JwtAuthenticationFilter.java</code> e <code>security/JwtService.java</code> existem no projeto mas estão completamente vazios (sem implementação). A autenticação JWT é realizada inteiramente pelo <strong>Spring Security OAuth2 Resource Server</strong> configurado no <code>SecurityConfig</code> — esses arquivos parecem ser relíquias de uma abordagem manual anterior que foi substituída.
+      </div>
+
+      <div class="callout callout-warning">
+        <div class="callout-title">⚠️ Autorização a nível de recurso</div>
+        A API verifica autenticação (o usuário está logado?) mas não verifica autorização a nível de recurso (o usuário tem permissão para esta ação específica?). Por exemplo, qualquer usuário autenticado pode excluir o perfil de outro usuário ou criar eventos em nome de outro. Considere adicionar verificações de ownership nos Services.
+      </div>
+
+      <!-- JWKS URI -->
+      <h2 id="jwks">🔑 JWKS URI</h2>
+      <div class="card">
+        <div class="card-title">Endpoint de chaves públicas</div>
+        <pre><code class="language-text">https://qcxwifgyzkzxocqvcenv.supabase.co/auth/v1/.well-known/jwks.json</code></pre>
+        <p>O <code>NimbusJwtDecoder</code> faz cache automático das chaves públicas e as renova conforme necessário. A propriedade <code>supabase.jwks-uri</code> em <code>application.properties</code> aponta para esse endpoint.</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Propriedade</th><th>Valor</th></tr></thead>
+          <tbody>
+            <tr><td><code>supabase.jwks-uri</code></td><td>URL pública de chaves do projeto Supabase</td></tr>
+            <tr><td><code>supabase.jwt.secret</code></td><td>Secret legado (não utilizado atualmente — ES256 usa JWKS)</td></tr>
+            <tr><td>Algoritmo</td><td>ES256 (configurado explicitamente em <code>JwtDecoder</code>)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+    <footer class="page-footer">
+      <span>Kinesis API — Documentação Técnica v0.0.1</span>
+      <span>Spring Boot 3.5.3 · Java 21 · PostgreSQL</span>
+    </footer>
+  </div>
+</div>
+<button id="back-to-top" title="Voltar ao topo">↑</button>
+<script src="../js/main.js"></script>
+</body>
+</html>

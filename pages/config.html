@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Configurações — Kinesis API</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-theme">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">K</div>
+        <div class="sidebar-logo-text">
+          <span class="sidebar-logo-title">Kinesis API</span>
+          <span class="sidebar-logo-version">v0.0.1-SNAPSHOT</span>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Pesquisar...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Início</div>
+        <a href="../index.html" class="nav-item"><span class="nav-item-icon">🏠</span> Home</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Referência</div>
+        <a href="entities.html" class="nav-item"><span class="nav-item-icon">🗄️</span> Entidades</a>
+        <a href="dtos.html" class="nav-item"><span class="nav-item-icon">📦</span> DTOs</a>
+        <a href="controllers.html" class="nav-item"><span class="nav-item-icon">🎮</span> Controllers</a>
+        <a href="services.html" class="nav-item"><span class="nav-item-icon">⚙️</span> Services</a>
+        <a href="repositories.html" class="nav-item"><span class="nav-item-icon">🔍</span> Repositories</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Segurança</div>
+        <a href="security.html" class="nav-item"><span class="nav-item-icon">🔐</span> Segurança</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Modelos & Fluxo</div>
+        <a href="models.html" class="nav-item"><span class="nav-item-icon">📋</span> Modelos</a>
+        <a href="flow.html" class="nav-item"><span class="nav-item-icon">🔄</span> Fluxo</a>
+        <a href="exceptions.html" class="nav-item"><span class="nav-item-icon">⚠️</span> Exceções</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Infraestrutura</div>
+        <a href="config.html" class="nav-item active"><span class="nav-item-icon">🔧</span> Configurações</a>
+        <a href="database.html" class="nav-item"><span class="nav-item-icon">🗃️</span> Banco de Dados</a>
+        <a href="diagrams.html" class="nav-item"><span class="nav-item-icon">📊</span> Diagramas</a>
+        <a href="faq.html" class="nav-item"><span class="nav-item-icon">❓</span> FAQ</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="../index.html">Kinesis API</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>Configurações</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <h1>🔧 Configurações</h1>
+      <p>Esta seção documenta as configurações da aplicação: <code>application.properties</code>, variáveis de ambiente, pool de conexões HikariCP e a configuração JPA.</p>
+
+      <!-- application.properties -->
+      <h2 id="application-properties">📄 application.properties</h2>
+      <div class="card">
+        <div class="card-title">📁 <code>src/main/resources/application.properties</code></div>
+        <pre><code class="language-properties"># ── Env vars locais (arquivo .env opcional) ──────────
+spring.config.import=optional:file:.env[.properties]
+
+# ── Datasource ────────────────────────────────────────
+spring.datasource.url=${DB_URL}
+spring.datasource.username=${DB_USERNAME}
+spring.datasource.password=${DB_PASSWORD}
+
+# ── JPA/Hibernate ─────────────────────────────────────
+spring.jpa.hibernate.ddl-auto=none
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.properties.hibernate.jdbc.time_zone=UTC
+spring.jpa.open-in-view=false
+
+# ── Tomcat ────────────────────────────────────────────
+server.tomcat.max-http-header-size=65536
+
+# ── HikariCP (Connection Pool) ────────────────────────
+spring.datasource.hikari.maximum-pool-size=5
+spring.datasource.hikari.max-lifetime=60000
+spring.datasource.hikari.connection-timeout=20000
+
+# ── Supabase Auth ─────────────────────────────────────
+supabase.jwt.secret=${SUPABASE_JWT_SECRET:}
+supabase.jwks-uri=https://qcxwifgyzkzxocqvcenv.supabase.co/auth/v1/.well-known/jwks.json</code></pre>
+      </div>
+
+      <!-- Env Vars -->
+      <h2 id="env-vars">🌍 Variáveis de Ambiente</h2>
+      <p>A aplicação requer as seguintes variáveis de ambiente para funcionar. Em desenvolvimento local, elas podem ser definidas em um arquivo <code>.env</code> na raiz do projeto.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variável</th><th>Descrição</th><th>Exemplo</th><th>Obrigatória</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>DB_URL</code></td>
+              <td>URL JDBC do banco PostgreSQL (Supabase)</td>
+              <td><code>jdbc:postgresql://db.xxx.supabase.co:5432/postgres</code></td>
+              <td>✅</td>
+            </tr>
+            <tr>
+              <td><code>DB_USERNAME</code></td>
+              <td>Usuário do banco</td>
+              <td><code>postgres</code></td>
+              <td>✅</td>
+            </tr>
+            <tr>
+              <td><code>DB_PASSWORD</code></td>
+              <td>Senha do banco</td>
+              <td><code>sua-senha-aqui</code></td>
+              <td>✅</td>
+            </tr>
+            <tr>
+              <td><code>SUPABASE_JWT_SECRET</code></td>
+              <td>Secret JWT legado do Supabase (não utilizado na validação — ES256 usa JWKS)</td>
+              <td><code>seu-jwt-secret</code></td>
+              <td>❌</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-warning">
+        <div class="callout-title">⚠️ Arquivo .env</div>
+        O arquivo <code>.env</code> está no <code>.gitignore</code> e nunca deve ser commitado. Crie-o localmente com as variáveis acima. Em produção (Railway), configure as variáveis diretamente no painel de <strong>Variables</strong> do projeto.
+      </div>
+
+      <div class="card">
+        <div class="card-title">Exemplo de arquivo .env</div>
+        <pre><code class="language-bash">DB_URL=jdbc:postgresql://db.qcxwifgyzkzxocqvcenv.supabase.co:5432/postgres
+DB_USERNAME=postgres
+DB_PASSWORD=sua-senha-secreta
+SUPABASE_JWT_SECRET=seu-jwt-secret-do-supabase</code></pre>
+      </div>
+
+      <!-- HikariCP -->
+      <h2 id="hikari">🏊 HikariCP — Pool de Conexões</h2>
+      <p>A aplicação usa <strong>HikariCP</strong> (padrão do Spring Boot) para gerenciar o pool de conexões com o banco de dados PostgreSQL no Supabase.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Propriedade</th><th>Valor</th><th>Descrição</th></tr></thead>
+          <tbody>
+            <tr><td><code>maximum-pool-size</code></td><td><code>5</code></td><td>Máximo de conexões simultâneas no pool</td></tr>
+            <tr><td><code>max-lifetime</code></td><td><code>60000ms</code> (1 min)</td><td>Tempo máximo de vida de uma conexão no pool</td></tr>
+            <tr><td><code>connection-timeout</code></td><td><code>20000ms</code> (20s)</td><td>Tempo máximo para obter uma conexão do pool</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">ℹ️ Otimização para Supabase</div>
+        O Supabase tem um limite de conexões simultâneas no plano gratuito. O pool reduzido (5 conexões) e o <code>max-lifetime</code> curto (60s) evitam conexões ociosas que podem ser fechadas pelo Supabase, causando erros de conexão.
+      </div>
+
+      <!-- JPA -->
+      <h2 id="jpa-config">🗄️ JPA / Hibernate</h2>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Propriedade</th><th>Valor</th><th>Motivo</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>ddl-auto</code></td>
+              <td><code>none</code></td>
+              <td>O esquema do banco é gerenciado externamente (Supabase dashboard / migrations). Hibernate não altera as tabelas.</td>
+            </tr>
+            <tr>
+              <td><code>show-sql</code></td>
+              <td><code>true</code></td>
+              <td>Exibe as queries SQL no log — útil para debug.</td>
+            </tr>
+            <tr>
+              <td><code>format_sql</code></td>
+              <td><code>true</code></td>
+              <td>Formata o SQL exibido no log para facilitar leitura.</td>
+            </tr>
+            <tr>
+              <td><code>time_zone</code></td>
+              <td><code>UTC</code></td>
+              <td>Garante que todas as datas/horas sejam armazenadas em UTC.</td>
+            </tr>
+            <tr>
+              <td><code>open-in-view</code></td>
+              <td><code>false</code></td>
+              <td>Desabilita o antipadrão Open Session in View, evitando queries lazy na camada de apresentação.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- JpaAuditingConfig -->
+      <h2 id="jpa-auditing">🕐 JpaAuditingConfig</h2>
+      <div class="card">
+        <div class="card-title">📁 <code>config/JpaAuditingConfig.java</code></div>
+        <pre><code class="language-java">@Configuration
+@EnableJpaAuditing
+public class JpaAuditingConfig {
+}</code></pre>
+      </div>
+      <p>Habilita o JPA Auditing, que preenche automaticamente os campos <code>createdAt</code> e <code>updatedAt</code> da <code>AuditableEntity</code> via as anotações <code>@CreatedDate</code> e <code>@LastModifiedDate</code>.</p>
+
+      <!-- Tomcat -->
+      <h2 id="tomcat">🐈 Tomcat</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Propriedade</th><th>Valor</th><th>Motivo</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><code>max-http-header-size</code></td>
+              <td><code>65536</code> (64KB)</td>
+              <td>Aumenta o limite para acomodar JWTs e outros headers grandes. O padrão (8KB) pode ser insuficiente para alguns tokens Supabase.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Railway -->
+      <h2 id="railway">🚂 Deploy no Railway</h2>
+      <p>A API é deployada na plataforma <strong>Railway</strong> usando <strong>Dockerfile multi-stage</strong>.</p>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Variáveis no Railway</div>
+          <p>Configure no painel <strong>Variables</strong> do serviço Railway:</p>
+          <ul>
+            <li><code>DB_URL</code></li>
+            <li><code>DB_USERNAME</code></li>
+            <li><code>DB_PASSWORD</code></li>
+            <li><code>SUPABASE_JWT_SECRET</code> (opcional)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <div class="card-title">Branch de Deploy</div>
+          <p>O Railway realiza deploy a partir da branch <code>main</code>. Merge branches de feature na <code>main</code> antes de fazer deploy.</p>
+          <p>Cada push na branch configurada dispara um novo deploy automaticamente.</p>
+        </div>
+      </div>
+
+    </main>
+    <footer class="page-footer">
+      <span>Kinesis API — Documentação Técnica v0.0.1</span>
+      <span>Spring Boot 3.5.3 · Java 21 · PostgreSQL</span>
+    </footer>
+  </div>
+</div>
+<button id="back-to-top" title="Voltar ao topo">↑</button>
+<script src="../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluxo da Aplicação — Kinesis API</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-theme">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">K</div>
+        <div class="sidebar-logo-text">
+          <span class="sidebar-logo-title">Kinesis API</span>
+          <span class="sidebar-logo-version">v0.0.1-SNAPSHOT</span>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Pesquisar...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Início</div>
+        <a href="../index.html" class="nav-item"><span class="nav-item-icon">🏠</span> Home</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Referência</div>
+        <a href="entities.html" class="nav-item"><span class="nav-item-icon">🗄️</span> Entidades</a>
+        <a href="dtos.html" class="nav-item"><span class="nav-item-icon">📦</span> DTOs</a>
+        <a href="controllers.html" class="nav-item"><span class="nav-item-icon">🎮</span> Controllers</a>
+        <a href="services.html" class="nav-item"><span class="nav-item-icon">⚙️</span> Services</a>
+        <a href="repositories.html" class="nav-item"><span class="nav-item-icon">🔍</span> Repositories</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Segurança</div>
+        <a href="security.html" class="nav-item"><span class="nav-item-icon">🔐</span> Segurança</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Modelos & Fluxo</div>
+        <a href="models.html" class="nav-item"><span class="nav-item-icon">📋</span> Modelos</a>
+        <a href="flow.html" class="nav-item active"><span class="nav-item-icon">🔄</span> Fluxo da Aplicação</a>
+        <a href="exceptions.html" class="nav-item"><span class="nav-item-icon">⚠️</span> Exceções</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Infraestrutura</div>
+        <a href="config.html" class="nav-item"><span class="nav-item-icon">🔧</span> Configurações</a>
+        <a href="database.html" class="nav-item"><span class="nav-item-icon">🗃️</span> Banco de Dados</a>
+        <a href="diagrams.html" class="nav-item"><span class="nav-item-icon">📊</span> Diagramas</a>
+        <a href="faq.html" class="nav-item"><span class="nav-item-icon">❓</span> FAQ</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="../index.html">Kinesis API</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>Fluxo da Aplicação</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <h1>🔄 Fluxo da Aplicação</h1>
+      <p>Esta seção descreve os principais fluxos de funcionamento da Kinesis API, desde a autenticação até os fluxos de negócio de cada módulo.</p>
+
+      <!-- Fluxo geral request -->
+      <h2 id="request-flow">📡 Fluxo Geral de uma Requisição</h2>
+      <div class="diagram-container">
+        <div class="mermaid">
+flowchart LR
+    Client([Cliente]) -->|HTTP + Bearer JWT| Filter[Spring Security\nJWT Filter]
+    Filter -->|JWT inválido| R401([401 Unauthorized])
+    Filter -->|JWT válido| Controller[Controller]
+    Controller -->|@Valid falhou| R400([400 Bad Request])
+    Controller --> Service[Service]
+    Service -->|NotFoundException| R404([404 Not Found])
+    Service -->|BusinessException| R4002([400 Bad Request])
+    Service --> Repository[Repository]
+    Repository -->|DataIntegrity| R409([409 Conflict])
+    Repository -->|Sucesso| DB[(PostgreSQL)]
+    DB --> Repository
+    Repository --> Service
+    Service -->|Mapper| Controller
+    Controller -->|ResponseEntity| Client
+        </div>
+        <div class="diagram-title">Figura — Fluxo completo de uma requisição HTTP</div>
+      </div>
+
+      <!-- Fluxo de autenticação -->
+      <h2 id="auth-flow">🔐 Fluxo de Autenticação e Criação de Usuário</h2>
+      <p>Para um novo usuário se cadastrar na plataforma:</p>
+      <div class="diagram-container">
+        <div class="mermaid">
+sequenceDiagram
+    participant App as Aplicação Cliente
+    participant SB as Supabase Auth
+    participant API as Kinesis API
+    participant DB as PostgreSQL
+
+    App->>SB: 1. POST /auth/v1/signup (email + senha)
+    SB-->>App: JWT (sub = supabaseUid)
+
+    App->>API: 2. POST /api/users + Bearer JWT
+    Note over API: Extrai supabaseUid = jwt.getSubject()
+    API->>DB: 3. existsByEmail(email)?
+    DB-->>API: false
+    API->>DB: 4. findBySupabaseUid(uid)?
+    DB-->>API: empty
+    API->>DB: 5. save(User{supabaseUid, name, email...})
+    DB-->>API: User saved
+    API-->>App: 201 Created + UserResponse
+        </div>
+        <div class="diagram-title">Figura — Fluxo de registro de novo usuário</div>
+      </div>
+
+      <!-- Fluxo de criação de clube e adição de membro -->
+      <h2 id="club-flow">🏛️ Fluxo de Criação de Clube e Adição de Membro</h2>
+      <div class="diagram-container">
+        <div class="mermaid">
+sequenceDiagram
+    participant App as Aplicação
+    participant API as Kinesis API
+    participant DB as PostgreSQL
+
+    App->>API: POST /api/clubs (name, sport...)
+    API->>API: generateInviteCode() via SecureRandom
+    API->>DB: existsByInviteCode(code)?
+    DB-->>API: false (único)
+    API->>DB: save(Club{name, sport, inviteCode})
+    DB-->>API: Club saved
+    API-->>App: 201 + ClubResponse (com inviteCode)
+
+    App->>API: POST /api/clubs/{clubId}/members
+    Note over App,API: {userId, role: "ATHLETE"}
+    API->>DB: findById(clubId) — clube existe?
+    DB-->>API: Club
+    API->>DB: findById(userId) — usuário existe?
+    DB-->>API: User
+    API->>DB: existsByClubIdAndUserId? — já é membro?
+    DB-->>API: false
+    API->>DB: save(ClubMember{club, user, role, joinedAt})
+    DB-->>API: ClubMember saved
+    API-->>App: 201 + ClubMemberResponse
+        </div>
+        <div class="diagram-title">Figura — Criação de clube e adição de membro</div>
+      </div>
+
+      <!-- Fluxo de criação de evento -->
+      <h2 id="event-flow">📅 Fluxo de Criação de Evento</h2>
+      <div class="diagram-container">
+        <div class="mermaid">
+sequenceDiagram
+    participant App as Aplicação
+    participant API as Kinesis API
+    participant DB as PostgreSQL
+
+    App->>API: POST /api/clubs/{clubId}/events
+    Note over App,API: {createdBy(UUID), title, startsAt, endsAt...}
+
+    API->>API: Validar endsAt > startsAt
+    Note over API: BusinessException se inválido
+
+    API->>DB: findById(clubId)
+    DB-->>API: Club
+
+    API->>DB: findById(createdBy)
+    DB-->>API: User
+
+    API->>DB: save(Event{club, createdBy, title, startsAt...})
+    DB-->>API: Event saved
+
+    API-->>App: 201 + EventResponse
+        </div>
+        <div class="diagram-title">Figura — Fluxo de criação de evento</div>
+      </div>
+
+      <!-- Ciclo de vida do evento -->
+      <h2 id="event-lifecycle">🔁 Ciclo de Vida do Evento</h2>
+      <div class="diagram-container">
+        <div class="mermaid">
+stateDiagram-v2
+    [*] --> SCHEDULED : Criado (status null ou SCHEDULED)
+    SCHEDULED --> CANCELLED : PUT status=CANCELLED
+    SCHEDULED --> DONE : PUT status=DONE
+    CANCELLED --> [*]
+    DONE --> [*]
+        </div>
+        <div class="diagram-title">Figura — Ciclo de vida dos status do evento</div>
+      </div>
+
+      <div class="callout callout-info">
+        <div class="callout-title">ℹ️ Status inicial do Evento</div>
+        Ao criar um evento, o campo <code>status</code> é <code>null</code> por padrão (pode-se entender como SCHEDULED implícito). A transição de status é feita via <code>UpdateEventRequest</code> com o campo <code>status</code>.
+      </div>
+
+      <!-- Fluxo de validação -->
+      <h2 id="validation-flow">✅ Fluxo de Validação</h2>
+      <div class="diagram-container">
+        <div class="mermaid">
+flowchart TD
+    Req[Requisição recebida] --> JWTCheck{JWT válido?}
+    JWTCheck -->|Não| E401[401 Unauthorized]
+    JWTCheck -->|Sim| BeanVal{Bean Validation\n@Valid}
+    BeanVal -->|Falha| E400V[400 + fieldErrors]
+    BeanVal -->|OK| BizRule{Regra de negócio\nno Service}
+    BizRule -->|BusinessException| E400B[400 Bad Request]
+    BizRule -->|NotFoundException| E404[404 Not Found]
+    BizRule -->|OK| DBOp{Operação\nno Banco}
+    DBOp -->|DataIntegrityViolation| E409[409 Conflict]
+    DBOp -->|Sucesso| Resp[200/201/204]
+        </div>
+        <div class="diagram-title">Figura — Fluxo de validação e tratamento de erros</div>
+      </div>
+
+      <!-- Camadas da aplicação -->
+      <h2 id="layers">🏗️ Camadas da Aplicação</h2>
+      <div class="diagram-container">
+        <div class="mermaid">
+graph TB
+    subgraph HTTP Layer
+        REQ[HTTP Request] --> SEC[SecurityFilterChain\nJWT Validation]
+        SEC --> CTR[Controller\n@RestController]
+    end
+    subgraph Business Layer
+        CTR --> SVC[Service\n@Service @Transactional]
+        SVC --> MAP[Mapper\nEntity ↔ DTO]
+    end
+    subgraph Data Layer
+        SVC --> REP[Repository\nJpaRepository]
+        REP --> ORM[Hibernate / JPA]
+        ORM --> DB[(PostgreSQL\nSupabase)]
+    end
+    subgraph Cross-cutting
+        ERR[GlobalExceptionHandler\n@RestControllerAdvice]
+        AUD[JPA Auditing\ncreatedAt updatedAt]
+    end
+        </div>
+        <div class="diagram-title">Figura — Camadas da aplicação Kinesis</div>
+      </div>
+
+    </main>
+    <footer class="page-footer">
+      <span>Kinesis API — Documentação Técnica v0.0.1</span>
+      <span>Spring Boot 3.5.3 · Java 21 · PostgreSQL</span>
+    </footer>
+  </div>
+</div>
+<button id="back-to-top" title="Voltar ao topo">↑</button>
+<script src="../js/main.js"></script>
+</body>
+</html>

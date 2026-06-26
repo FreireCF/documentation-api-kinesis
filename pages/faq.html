@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ — Kinesis API</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-theme">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">K</div>
+        <div class="sidebar-logo-text">
+          <span class="sidebar-logo-title">Kinesis API</span>
+          <span class="sidebar-logo-version">v0.0.1-SNAPSHOT</span>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Pesquisar...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Início</div>
+        <a href="../index.html" class="nav-item"><span class="nav-item-icon">🏠</span> Home</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Referência</div>
+        <a href="entities.html" class="nav-item"><span class="nav-item-icon">🗄️</span> Entidades</a>
+        <a href="dtos.html" class="nav-item"><span class="nav-item-icon">📦</span> DTOs</a>
+        <a href="controllers.html" class="nav-item"><span class="nav-item-icon">🎮</span> Controllers</a>
+        <a href="services.html" class="nav-item"><span class="nav-item-icon">⚙️</span> Services</a>
+        <a href="repositories.html" class="nav-item"><span class="nav-item-icon">🔍</span> Repositories</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Segurança</div>
+        <a href="security.html" class="nav-item"><span class="nav-item-icon">🔐</span> Segurança</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Modelos & Fluxo</div>
+        <a href="models.html" class="nav-item"><span class="nav-item-icon">📋</span> Modelos</a>
+        <a href="flow.html" class="nav-item"><span class="nav-item-icon">🔄</span> Fluxo</a>
+        <a href="exceptions.html" class="nav-item"><span class="nav-item-icon">⚠️</span> Exceções</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Infraestrutura</div>
+        <a href="config.html" class="nav-item"><span class="nav-item-icon">🔧</span> Configurações</a>
+        <a href="database.html" class="nav-item"><span class="nav-item-icon">🗃️</span> Banco de Dados</a>
+        <a href="diagrams.html" class="nav-item"><span class="nav-item-icon">📊</span> Diagramas</a>
+        <a href="faq.html" class="nav-item active"><span class="nav-item-icon">❓</span> FAQ</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="../index.html">Kinesis API</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>FAQ</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <h1>❓ Perguntas Frequentes (FAQ)</h1>
+      <p>Respostas para as dúvidas mais comuns sobre a Kinesis API, desenvolvimento local, deploy e integração.</p>
+
+      <!-- Authentication -->
+      <h2>🔐 Autenticação</h2>
+
+      <div class="faq-block">
+        <div class="faq-question">Como obter um token JWT para chamar a API?</div>
+        <div class="faq-answer">
+          <p>O token JWT é emitido pelo <strong>Supabase Auth</strong> após login. Use o SDK do Supabase no seu cliente:</p>
+          <pre><code class="language-javascript">const { data } = await supabase.auth.signInWithPassword({
+  email: 'usuario@email.com',
+  password: 'senha123'
+})
+const token = data.session.access_token
+// Enviar como: Authorization: Bearer ${token}</code></pre>
+        </div>
+      </div>
+
+      <div class="faq-block">
+        <div class="faq-question">Por que estou recebendo 401 Unauthorized?</div>
+        <div class="faq-answer">
+          <p>Possíveis causas:</p>
+          <ul>
+            <li>Header <code>Authorization</code> ausente ou mal formatado (deve ser <code>Bearer &lt;token&gt;</code>)</li>
+            <li>Token expirado (tokens Supabase expiram em 1 hora por padrão)</li>
+            <li>Token emitido por um projeto Supabase diferente do configurado na API</li>
+            <li>Token assinado com algoritmo diferente de ES256</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="faq-block">
+        <div class="faq-question">O que é o supabaseUid e como ele é usado?</div>
+        <div class="faq-answer">
+          <p>O <code>supabaseUid</code> é o valor do claim <code>sub</code> do JWT — é o identificador único do usuário no Supabase Auth. A API extrai esse valor automaticamente via <code>@AuthenticationPrincipal Jwt jwt</code> e <code>jwt.getSubject()</code> no endpoint de criação de usuário. O cliente <strong>não precisa enviar</strong> o supabaseUid no body da requisição.</p>
+        </div>
+      </div>
+
+      <!-- Development -->
+      <h2>💻 Desenvolvimento Local</h2>
+
+      <div class="faq-block">
+        <div class="faq-question">Como configurar o ambiente local?</div>
+        <div class="faq-answer">
+          <p>1. Clone o repositório e crie o arquivo <code>.env</code> na raiz:</p>
+          <pre><code class="language-bash">DB_URL=jdbc:postgresql://db.SEU_PROJETO.supabase.co:5432/postgres
+DB_USERNAME=postgres
+DB_PASSWORD=sua-senha-supabase
+SUPABASE_JWT_SECRET=seu-jwt-secret</code></pre>
+          <p>2. Execute com Maven:</p>
+          <pre><code class="language-bash">./mvnw spring-boot:run</code></pre>
+          <p>A API estará disponível em <code>http://localhost:8080</code>.</p>
+        </div>
+      </div>
+
+      <div class="faq-block">
+        <div class="faq-question">Por que ddl-auto está configurado como none?</div>
+        <div class="faq-answer">
+          <p>O esquema do banco (tabelas, enums, constraints) é gerenciado pelo <strong>Supabase Dashboard</strong>, não pelo Hibernate. Com <code>ddl-auto=none</code>, o Hibernate apenas mapeia as tabelas existentes sem criar ou alterar nada. Isso evita problemas em produção onde o schema pode ser gerenciado por migrations controladas.</p>
+        </div>
+      </div>
+
+      <div class="faq-block">
+        <div class="faq-question">Como testar os endpoints localmente?</div>
+        <div class="faq-answer">
+          <p>Use o <strong>Insomnia</strong> ou <strong>Postman</strong>. Exemplo com curl:</p>
+          <pre><code class="language-bash">curl -X GET http://localhost:8080/api/users \
+  -H "Authorization: Bearer SEU_JWT_TOKEN" \
+  -H "Content-Type: application/json"</code></pre>
+        </div>
+      </div>
+
+      <!-- Database -->
+      <h2>🗄️ Banco de Dados</h2>
+
+      <div class="faq-block">
+        <div class="faq-question">Por que os enums PostgreSQL precisam do @ColumnTransformer?</div>
+        <div class="faq-answer">
+          <p>O PostgreSQL tem tipagem estrita para colunas enum. Ao inserir um <code>String</code> Java em uma coluna do tipo <code>user_role</code> (enum PG), o Hibernate envia o valor como <code>varchar</code>, e o PostgreSQL rejeita com erro de cast. A anotação <code>@ColumnTransformer(write = "?::user_role")</code> instrui o Hibernate a usar cast explícito na query SQL:</p>
+          <pre><code class="language-sql">INSERT INTO users (..., system_role) VALUES (..., 'ATHLETE'::user_role)</code></pre>
+        </div>
+      </div>
+
+      <div class="faq-block">
+        <div class="faq-question">Por que o pool HikariCP tem apenas 5 conexões?</div>
+        <div class="faq-answer">
+          <p>O Supabase no plano <strong>Free</strong> suporta no máximo ~20 conexões simultâneas. Com pool de 5 conexões e <code>max-lifetime=60s</code>, garantimos que a API não esgota o limite do banco. Em planos pagos, esse valor pode ser aumentado conforme o limite de conexões disponíveis.</p>
+        </div>
+      </div>
+
+      <!-- Deploy -->
+      <h2>🚂 Deploy</h2>
+
+      <div class="faq-block">
+        <div class="faq-question">Como fazer deploy no Railway?</div>
+        <div class="faq-answer">
+          <ol>
+            <li>Configure as variáveis de ambiente no painel <strong>Variables</strong> do serviço Railway: <code>DB_URL</code>, <code>DB_USERNAME</code>, <code>DB_PASSWORD</code></li>
+            <li>O Railway faz deploy automaticamente a cada push na branch configurada (<code>main</code>)</li>
+            <li>O build usa o <code>Dockerfile</code> na raiz do projeto (build multi-stage)</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="faq-block">
+        <div class="faq-question">O que fazer se o Railway retornar erro "url not specified"?</div>
+        <div class="faq-answer">
+          <p>Esse erro (<code>Failed to configure a DataSource: 'url' attribute is not specified</code>) significa que a variável <code>DB_URL</code> não está disponível no container. Verifique:</p>
+          <ul>
+            <li>Se <code>DB_URL</code> está configurada nas variáveis do serviço Railway</li>
+            <li>Se o deploy foi feito da branch correta (Railway deploya da branch <code>main</code> por padrão)</li>
+            <li>Se há um redeploy após adicionar/modificar variáveis</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Technical observations -->
+      <h2>⚠️ Observações Técnicas do Projeto</h2>
+
+      <div class="callout callout-warning">
+        <div class="callout-title">Resumo das inconsistências identificadas na análise do código</div>
+        <p>As seguintes observações foram identificadas durante a análise completa do código-fonte. Elas não impedem o funcionamento da API, mas são pontos de atenção para evolução futura.</p>
+      </div>
+
+      <div class="faq-block">
+        <div class="faq-question">⚠️ JwtService.java e JwtAuthenticationFilter.java são arquivos vazios</div>
+        <div class="faq-answer">
+          <p>Ambos os arquivos existem no pacote <code>security/</code> mas estão completamente sem implementação. A autenticação JWT é gerenciada inteiramente pelo <strong>Spring Security OAuth2 Resource Server</strong> configurado no <code>SecurityConfig</code> via <code>NimbusJwtDecoder</code>. Esses arquivos parecem ser resquícios de uma abordagem manual descartada.</p>
+          <p><strong>Recomendação:</strong> Remover os arquivos vazios para evitar confusão.</p>
+        </div>
+      </div>
+
+      <div class="faq-block">
+        <div class="faq-question">⚠️ Campo deleted existe mas o soft delete nunca é usado</div>
+        <div class="faq-answer">
+          <p>Todas as entidades herdam o campo <code>deleted</code> da <code>AuditableEntity</code>, sugerindo suporte a soft delete. Porém todos os Services usam exclusão física (<code>deleteById()</code> / <code>delete()</code>). O campo <code>deleted</code> sempre permanece <code>false</code>.</p>
+          <p><strong>Recomendação:</strong> Implementar soft delete nos Services (usar <code>deleted=true</code> ao invés de deleteById) ou remover o campo se não for necessário.</p>
+        </div>
+      </div>
+
+      <div class="faq-block">
+        <div class="faq-question">⚠️ createdBy no EventService vem do request body, não do JWT</div>
+        <div class="faq-answer">
+          <p>O campo <code>createdBy</code> em <code>CreateEventRequest</code> é enviado pelo cliente como UUID. Isso significa que qualquer usuário autenticado pode criar um evento em nome de outro usuário, desde que conheça o UUID. A API não verifica se o UUID enviado corresponde ao usuário do JWT.</p>
+          <p><strong>Recomendação:</strong> Extrair o UUID do usuário autenticado via <code>@AuthenticationPrincipal Jwt jwt</code> no Controller e passar para o Service, semelhante ao que já é feito no <code>UserController.create()</code>.</p>
+        </div>
+      </div>
+
+      <div class="faq-block">
+        <div class="faq-question">⚠️ Nenhuma verificação de autorização a nível de recurso</div>
+        <div class="faq-answer">
+          <p>A API verifica apenas <em>autenticação</em> (você está logado?), mas não <em>autorização</em> (você tem permissão para esta ação?). Qualquer usuário autenticado pode, por exemplo, atualizar ou excluir o perfil de outro usuário, desde que saiba o UUID.</p>
+          <p><strong>Recomendação:</strong> Adicionar verificações de ownership nos Services, comparando o ID do usuário autenticado com o owner do recurso.</p>
+        </div>
+      </div>
+
+    </main>
+    <footer class="page-footer">
+      <span>Kinesis API — Documentação Técnica v0.0.1</span>
+      <span>Spring Boot 3.5.3 · Java 21 · PostgreSQL</span>
+    </footer>
+  </div>
+</div>
+<button id="back-to-top" title="Voltar ao topo">↑</button>
+<script src="../js/main.js"></script>
+</body>
+</html>
