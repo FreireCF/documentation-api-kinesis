@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guia de Integração — Kinesis API</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css" id="hljs-theme">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="../index.html" class="sidebar-logo">
+        <div class="sidebar-logo-icon">K</div>
+        <div class="sidebar-logo-text">
+          <span class="sidebar-logo-title">Kinesis API</span>
+          <span class="sidebar-logo-version">v0.0.1-SNAPSHOT</span>
+        </div>
+      </a>
+      <div class="sidebar-search">
+        <span class="sidebar-search-icon">🔍</span>
+        <input type="text" id="sidebar-search" placeholder="Pesquisar...">
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-section-title">Início</div>
+        <a href="../index.html" class="nav-item"><span class="nav-item-icon">🏠</span> Home</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Primeiros Passos</div>
+        <a href="guide.html" class="nav-item active"><span class="nav-item-icon">🚀</span> Guia de Integração</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Referência</div>
+        <a href="entities.html" class="nav-item"><span class="nav-item-icon">🗄️</span> Entidades</a>
+        <a href="dtos.html" class="nav-item"><span class="nav-item-icon">📦</span> DTOs</a>
+        <a href="controllers.html" class="nav-item"><span class="nav-item-icon">🎮</span> Controllers</a>
+        <a href="services.html" class="nav-item"><span class="nav-item-icon">⚙️</span> Services</a>
+        <a href="repositories.html" class="nav-item"><span class="nav-item-icon">🔍</span> Repositories</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Segurança</div>
+        <a href="security.html" class="nav-item"><span class="nav-item-icon">🔐</span> Segurança</a>
+        <a href="security.html#jwt" class="nav-item"><span class="nav-item-icon">🎫</span> Autenticação JWT</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Endpoints</div>
+        <a href="controllers.html#user-controller" class="nav-item"><span class="nav-item-icon">👤</span> /api/users</a>
+        <a href="controllers.html#club-controller" class="nav-item"><span class="nav-item-icon">🏛️</span> /api/clubs</a>
+        <a href="controllers.html#member-controller" class="nav-item"><span class="nav-item-icon">👥</span> /api/clubs/{id}/members</a>
+        <a href="controllers.html#event-controller" class="nav-item"><span class="nav-item-icon">📅</span> /api/clubs/{id}/events</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Modelos & Fluxo</div>
+        <a href="models.html" class="nav-item"><span class="nav-item-icon">📋</span> Modelos</a>
+        <a href="flow.html" class="nav-item"><span class="nav-item-icon">🔄</span> Fluxo da Aplicação</a>
+        <a href="exceptions.html" class="nav-item"><span class="nav-item-icon">⚠️</span> Exceções</a>
+        <a href="exceptions.html#validations" class="nav-item"><span class="nav-item-icon">✅</span> Validações</a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">Infraestrutura</div>
+        <a href="config.html" class="nav-item"><span class="nav-item-icon">🔧</span> Configurações</a>
+        <a href="database.html" class="nav-item"><span class="nav-item-icon">🗃️</span> Banco de Dados</a>
+        <a href="diagrams.html" class="nav-item"><span class="nav-item-icon">📊</span> Diagramas</a>
+        <a href="faq.html" class="nav-item"><span class="nav-item-icon">❓</span> FAQ</a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main-content">
+    <header class="topbar">
+      <div class="breadcrumb">
+        <a href="../index.html">Kinesis API</a>
+        <span class="breadcrumb-sep">›</span>
+        <span>Guia de Integração</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="menu-toggle" id="menu-toggle">☰</button>
+        <button class="theme-toggle" id="theme-toggle">🌙 Dark</button>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <h1>🚀 Guia de Integração</h1>
+      <p>Passo a passo completo para um desenvolvedor web consumir a Kinesis API a partir de uma plataforma frontend (React, Vue, Angular ou JavaScript puro).</p>
+
+      <div class="callout callout-info">
+        <div class="callout-title">ℹ️ O que você precisa</div>
+        A Kinesis API usa <strong>Supabase Auth</strong> como provedor de identidade. O frontend autentica o usuário pelo Supabase, recebe um JWT e envia esse token em todas as chamadas à API.
+      </div>
+
+      <!-- Steps overview -->
+      <div class="steps-overview">
+        <div class="step-pill"><span>1</span> Credenciais</div>
+        <div class="step-pill"><span>2</span> Instalar SDK</div>
+        <div class="step-pill"><span>3</span> Configurar cliente</div>
+        <div class="step-pill"><span>4</span> Função auxiliar</div>
+        <div class="step-pill"><span>5</span> Autenticar</div>
+        <div class="step-pill"><span>6</span> Criar perfil</div>
+        <div class="step-pill"><span>7</span> Chamar endpoints</div>
+        <div class="step-pill"><span>8</span> Tratar erros</div>
+      </div>
+
+      <!-- ===== PASSO 1 ===== -->
+      <h2 id="step-1">Passo 1 — Pegar as credenciais do Supabase</h2>
+      <p>No painel do Supabase acesse <strong>Settings → API</strong> e copie:</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">🔑 Chaves necessárias</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Chave</th><th>Onde fica</th></tr></thead>
+              <tbody>
+                <tr><td><code>SUPABASE_URL</code></td><td>Project URL</td></tr>
+                <tr><td><code>SUPABASE_ANON_KEY</code></td><td>Project API Keys → anon / public</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">🚫 Chaves que NÃO devem ir ao frontend</div>
+          <ul>
+            <li><code>service_role</code> — privilegiada, bypassa RLS</li>
+            <li><code>DB_URL / DB_PASSWORD</code> — acesso direto ao banco</li>
+            <li><code>SUPABASE_JWT_SECRET</code> — assina tokens</li>
+          </ul>
+        </div>
+      </div>
+
+      <pre><code class="language-bash"># .env do seu projeto frontend
+VITE_SUPABASE_URL=https://qcxwifgyzkzxocqvcenv.supabase.co
+VITE_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+VITE_API_BASE_URL=https://sua-api.railway.app</code></pre>
+
+      <!-- ===== PASSO 2 ===== -->
+      <h2 id="step-2">Passo 2 — Instalar o SDK do Supabase</h2>
+      <div class="tab-container">
+        <div class="tab-btns">
+          <button class="tab-btn active" data-tab="npm">npm</button>
+          <button class="tab-btn" data-tab="yarn">yarn</button>
+          <button class="tab-btn" data-tab="pnpm">pnpm</button>
+        </div>
+        <div class="tab-panel active" data-panel="npm">
+          <pre><code class="language-bash">npm install @supabase/supabase-js</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="yarn">
+          <pre><code class="language-bash">yarn add @supabase/supabase-js</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="pnpm">
+          <pre><code class="language-bash">pnpm add @supabase/supabase-js</code></pre>
+        </div>
+      </div>
+
+      <!-- ===== PASSO 3 ===== -->
+      <h2 id="step-3">Passo 3 — Configurar o cliente Supabase</h2>
+      <p>Crie um arquivo reutilizável para o cliente:</p>
+      <pre><code class="language-javascript">// src/lib/supabase.js
+import { createClient } from '@supabase/supabase-js'
+
+export const supabase = createClient(
+  import.meta.env.VITE_SUPABASE_URL,
+  import.meta.env.VITE_SUPABASE_ANON_KEY
+)</code></pre>
+
+      <!-- ===== PASSO 4 ===== -->
+      <h2 id="step-4">Passo 4 — Criar a função auxiliar para chamadas à API</h2>
+      <p>Esta função centraliza todas as requisições HTTP: injeta o token JWT automaticamente e trata os erros de resposta.</p>
+
+      <pre><code class="language-javascript">// src/lib/api.js
+import { supabase } from './supabase'
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL
+
+export async function api(method, path, body = null) {
+  // Pega a sessão atual (token renovado automaticamente pelo SDK)
+  const { data: { session } } = await supabase.auth.getSession()
+
+  if (!session) {
+    throw new Error('Usuário não autenticado')
+  }
+
+  const res = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${session.access_token}`
+    },
+    body: body ? JSON.stringify(body) : null
+  })
+
+  // 204 No Content não tem body
+  if (res.status === 204) return null
+
+  const data = await res.json()
+
+  if (!res.ok) throw data   // data = ApiError { status, message, fieldErrors }
+
+  return data
+}</code></pre>
+
+      <div class="callout callout-info">
+        <div class="callout-title">ℹ️ Renovação automática do token</div>
+        O Supabase SDK renova o <code>access_token</code> automaticamente antes de expirar. Como a função sempre chama <code>getSession()</code>, você nunca precisa gerenciar isso manualmente.
+      </div>
+
+      <!-- ===== PASSO 5 ===== -->
+      <h2 id="step-5">Passo 5 — Autenticar o usuário</h2>
+
+      <div class="tab-container">
+        <div class="tab-btns">
+          <button class="tab-btn active" data-tab="signup">Cadastro</button>
+          <button class="tab-btn" data-tab="login">Login</button>
+          <button class="tab-btn" data-tab="logout">Logout</button>
+          <button class="tab-btn" data-tab="session">Sessão atual</button>
+        </div>
+        <div class="tab-panel active" data-panel="signup">
+          <pre><code class="language-javascript">// Cria conta no Supabase Auth
+const { data, error } = await supabase.auth.signUp({
+  email: 'joao@email.com',
+  password: 'senha123'
+})
+
+if (error) console.error(error.message)
+// Após signUp, ir para o Passo 6 para criar o perfil na Kinesis API</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="login">
+          <pre><code class="language-javascript">// Login com email e senha
+const { data, error } = await supabase.auth.signInWithPassword({
+  email: 'joao@email.com',
+  password: 'senha123'
+})
+
+if (error) console.error(error.message)
+
+// data.session.access_token → JWT que vai no Authorization: Bearer
+// data.session.user.id → supabaseUid do usuário</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="logout">
+          <pre><code class="language-javascript">await supabase.auth.signOut()
+// Sessão encerrada — próximas chamadas à API retornam 401</code></pre>
+        </div>
+        <div class="tab-panel" data-panel="session">
+          <pre><code class="language-javascript">// Verificar se há sessão ativa (para proteger rotas)
+const { data: { session } } = await supabase.auth.getSession()
+
+if (!session) {
+  // Redirecionar para login
+}</code></pre>
+        </div>
+      </div>
+
+      <!-- ===== PASSO 6 ===== -->
+      <h2 id="step-6">Passo 6 — Criar o perfil na Kinesis API <span class="since">uma vez por usuário</span></h2>
+      <p>Após o primeiro login, o usuário existe no Supabase Auth mas ainda não tem perfil na Kinesis API. É necessário criar uma vez:</p>
+
+      <pre><code class="language-javascript">// O supabaseUid NÃO vai no body — a API extrai do JWT automaticamente
+const perfil = await api('POST', '/api/users', {
+  name: 'João Silva',
+  email: 'joao@email.com',
+  phone: '98999990001',        // opcional
+  systemRole: 'ATHLETE'       // opcional — padrão é ATHLETE
+})
+
+// Guarde o perfil.id (UUID) — você vai precisar dele em outras chamadas
+localStorage.setItem('userId', perfil.id)
+console.log(perfil)</code></pre>
+
+      <div class="callout callout-warning">
+        <div class="callout-title">⚠️ Quando chamar o Passo 6?</div>
+        Apenas no primeiro acesso. Se chamar novamente para o mesmo usuário, a API retorna <strong>409 Conflict</strong> (supabaseUid já cadastrado). Guarde o <code>userId</code> retornado no localStorage ou estado global da aplicação.
+      </div>
+
+      <!-- ===== PASSO 7 ===== -->
+      <h2 id="step-7">Passo 7 — Chamando os endpoints</h2>
+
+      <h3 id="users-calls">👤 Usuários</h3>
+      <pre><code class="language-javascript">// Listar todos os usuários
+const usuarios = await api('GET', '/api/users')
+
+// Buscar usuário por ID
+const usuario = await api('GET', `/api/users/${id}`)
+
+// Atualizar dados do perfil (campos opcionais — só envia o que quer mudar)
+const atualizado = await api('PUT', `/api/users/${id}`, {
+  phone: '98888880000',
+  bio: 'Atleta e treinador certificado'
+})
+
+// Excluir conta
+await api('DELETE', `/api/users/${id}`)</code></pre>
+
+      <h3 id="clubs-calls">🏛️ Clubes</h3>
+      <pre><code class="language-javascript">// Criar clube (inviteCode é gerado automaticamente pela API)
+const clube = await api('POST', '/api/clubs', {
+  name: 'Atlético Maranhense',
+  description: 'Clube de futebol fundado em 2015',
+  sport: 'Futebol',
+  logoUrl: 'https://...'        // opcional
+})
+console.log(clube.inviteCode)   // ex: "ATL3XZ"
+
+// Listar todos os clubes
+const clubes = await api('GET', '/api/clubs')
+
+// Buscar clube por ID
+const clube = await api('GET', `/api/clubs/${clubeId}`)
+
+// Atualizar clube (campos opcionais)
+await api('PUT', `/api/clubs/${clubeId}`, {
+  description: 'Nova descrição',
+  active: true
+})
+
+// Excluir clube
+await api('DELETE', `/api/clubs/${clubeId}`)</code></pre>
+
+      <h3 id="members-calls">👥 Membros do Clube</h3>
+      <pre><code class="language-javascript">// Listar membros de um clube
+const membros = await api('GET', `/api/clubs/${clubeId}/members`)
+
+// Adicionar membro ao clube
+const membro = await api('POST', `/api/clubs/${clubeId}/members`, {
+  userId: 'uuid-do-usuario',
+  role: 'ATHLETE'           // ATHLETE | TRAINER | COORDINATOR (opcional)
+})
+
+// Alterar papel do membro
+await api('PUT', `/api/clubs/${clubeId}/members/${membroId}`, {
+  role: 'TRAINER'
+})
+
+// Remover membro do clube
+await api('DELETE', `/api/clubs/${clubeId}/members/${membroId}`)</code></pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>role</th><th>Descrição</th></tr></thead>
+          <tbody>
+            <tr><td><code>ATHLETE</code></td><td>Atleta — padrão ao adicionar</td></tr>
+            <tr><td><code>TRAINER</code></td><td>Treinador</td></tr>
+            <tr><td><code>COORDINATOR</code></td><td>Coordenador do clube</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="events-calls">📅 Eventos</h3>
+      <pre><code class="language-javascript">// Criar evento
+const evento = await api('POST', `/api/clubs/${clubeId}/events`, {
+  createdBy: localStorage.getItem('userId'),  // ⚠️ UUID do usuário logado
+  title: 'Treino Semanal',
+  startsAt: '2025-08-05T09:00:00',
+  endsAt: '2025-08-05T11:00:00',             // opcional, mas deve ser > startsAt
+  location: 'Quadra Central',                 // opcional
+  category: 'TRAINING',                       // opcional
+  allMembers: true                            // opcional, padrão false
+})
+
+// Listar eventos do clube
+const eventos = await api('GET', `/api/clubs/${clubeId}/events`)
+
+// Buscar evento específico
+const evento = await api('GET', `/api/clubs/${clubeId}/events/${eventoId}`)
+
+// Atualizar evento (todos os campos opcionais)
+await api('PUT', `/api/clubs/${clubeId}/events/${eventoId}`, {
+  title: 'Treino Revisado',
+  status: 'CANCELLED'     // SCHEDULED | CANCELLED | DONE
+})
+
+// Excluir evento
+await api('DELETE', `/api/clubs/${clubeId}/events/${eventoId}`)</code></pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>category</th><th>Descrição</th></tr></thead>
+          <tbody>
+            <tr><td><code>TRAINING</code></td><td>Treino</td></tr>
+            <tr><td><code>GAME</code></td><td>Jogo / Partida</td></tr>
+            <tr><td><code>MEETING</code></td><td>Reunião</td></tr>
+            <tr><td><code>SOCIAL</code></td><td>Evento social</td></tr>
+            <tr><td><code>OTHER</code></td><td>Outro</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- ===== PASSO 8 ===== -->
+      <h2 id="step-8">Passo 8 — Tratar erros</h2>
+      <p>A API retorna sempre um objeto <code>ApiError</code> em caso de falha. A função <code>api()</code> do Passo 4 já lança esse objeto como exceção:</p>
+
+      <pre><code class="language-javascript">try {
+  const clube = await api('POST', '/api/clubs', { name: '' })
+
+} catch (error) {
+  // error.status       → código HTTP (400, 404, 409, 500...)
+  // error.message      → descrição legível do erro
+  // error.fieldErrors  → { campo: "mensagem" } — só em erros de validação
+
+  if (error.status === 400 && error.fieldErrors) {
+    // Erros de validação por campo
+    Object.entries(error.fieldErrors).forEach(([campo, msg]) => {
+      console.error(`${campo}: ${msg}`)
+    })
+
+  } else if (error.status === 409) {
+    console.error('Registro duplicado:', error.message)
+
+  } else if (error.status === 401) {
+    // Token expirado ou ausente — redirecionar para login
+    window.location.href = '/login'
+
+  } else {
+    console.error('Erro:', error.message)
+  }
+}</code></pre>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Status</th><th>Causa</th><th>O que fazer</th></tr></thead>
+          <tbody>
+            <tr><td><span class="badge badge-get">200</span></td><td>Sucesso</td><td>—</td></tr>
+            <tr><td><span class="badge badge-post">201</span></td><td>Criado com sucesso</td><td>—</td></tr>
+            <tr><td><span class="badge" style="background:rgba(108,117,125,.15);color:#6c757d;border:1px solid rgba(108,117,125,.3)">204</span></td><td>Deletado (sem body)</td><td>—</td></tr>
+            <tr><td><span class="badge badge-delete">400</span></td><td>Dados inválidos ou regra de negócio</td><td>Exibir <code>fieldErrors</code> ou <code>message</code></td></tr>
+            <tr><td><span class="badge badge-delete">401</span></td><td>JWT ausente, expirado ou inválido</td><td>Redirecionar para login</td></tr>
+            <tr><td><span class="badge badge-delete">404</span></td><td>Recurso não encontrado</td><td>Exibir mensagem ao usuário</td></tr>
+            <tr><td><span class="badge badge-delete">409</span></td><td>Duplicidade (email, supabaseUid)</td><td>Exibir <code>message</code></td></tr>
+            <tr><td><span class="badge badge-delete">500</span></td><td>Erro interno</td><td>Exibir mensagem genérica</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Fluxo completo -->
+      <h2 id="full-flow">🔄 Fluxo Completo de Uso</h2>
+
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-step-number">1</div>
+          <div class="flow-step-content">
+            <div class="flow-step-title">Usuário faz login</div>
+            <div class="flow-step-desc"><code>supabase.auth.signInWithPassword()</code> → recebe JWT</div>
+          </div>
+        </div>
+        <div class="flow-step-arrow">↓</div>
+        <div class="flow-step">
+          <div class="flow-step-number">2</div>
+          <div class="flow-step-content">
+            <div class="flow-step-title">Criar perfil <span class="since">apenas 1ª vez</span></div>
+            <div class="flow-step-desc"><code>POST /api/users</code> → guarda o <code>userId</code> retornado</div>
+          </div>
+        </div>
+        <div class="flow-step-arrow">↓</div>
+        <div class="flow-step">
+          <div class="flow-step-number">3</div>
+          <div class="flow-step-content">
+            <div class="flow-step-title">Criar ou entrar em um clube</div>
+            <div class="flow-step-desc"><code>POST /api/clubs</code> cria · <code>POST /api/clubs/:id/members</code> entra com inviteCode</div>
+          </div>
+        </div>
+        <div class="flow-step-arrow">↓</div>
+        <div class="flow-step">
+          <div class="flow-step-number">4</div>
+          <div class="flow-step-content">
+            <div class="flow-step-title">Gerenciar membros</div>
+            <div class="flow-step-desc"><code>POST /api/clubs/:id/members</code> · <code>PUT</code> para mudar role · <code>DELETE</code> para remover</div>
+          </div>
+        </div>
+        <div class="flow-step-arrow">↓</div>
+        <div class="flow-step">
+          <div class="flow-step-number">5</div>
+          <div class="flow-step-content">
+            <div class="flow-step-title">Criar e gerenciar eventos</div>
+            <div class="flow-step-desc"><code>POST /api/clubs/:id/events</code> · atualizar status com <code>PUT</code></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+    <footer class="page-footer">
+      <span>Kinesis API — Documentação Técnica v0.0.1</span>
+      <span>Spring Boot 3.5.3 · Java 21 · PostgreSQL</span>
+    </footer>
+  </div>
+</div>
+<button id="back-to-top" title="Voltar ao topo">↑</button>
+<script src="../js/main.js"></script>
+</body>
+</html>

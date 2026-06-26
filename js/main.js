@@ -50,6 +50,7 @@ const SidebarManager = {
 const SearchManager = {
   index: [
     { title: 'Início', section: 'Home', url: '../index.html', keywords: 'home início kinesis api' },
+    { title: 'Guia de Integração', section: 'Primeiros Passos', url: 'guide.html', keywords: 'guia integração frontend supabase sdk instalar passo consumir credenciais anon key' },
     { title: 'Entidades', section: 'Referência', url: 'entities.html', keywords: 'user club event clubmember entidade' },
     { title: 'User', section: 'Entidades', url: 'entities.html#user', keywords: 'usuário user supabase uid' },
     { title: 'Club', section: 'Entidades', url: 'entities.html#club', keywords: 'clube club invite code' },
